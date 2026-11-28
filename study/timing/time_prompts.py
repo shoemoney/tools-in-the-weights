@@ -1,4 +1,5 @@
-"""Time how long Inkling 2 Mini takes to start writing after a 63-token prompt and after a 5,201-token prompt.
+"""Time how long the stock Inkling 2 Mini takes to start writing after a short prompt (about 60 tokens)
+and after a long one (about 5,200 tokens). No adapter is loaded here; time_trained.py times the trained model.
 
 Usage: time_prompts.py MODEL_DIR prompts.json out.json
 prompts.json holds, per request, the exact token ids of the two prompts used in the study:

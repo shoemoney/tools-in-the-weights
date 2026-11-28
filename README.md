@@ -1,13 +1,13 @@
 <h1 align="center"><img src="docs/media/banner.svg" width="1000" alt="Tools in the Weights. A thick manual of 5,201 tokens shrinks to a 63-token sliver that plugs into a chip. Five command-line tools trained into a model, tested against the manuals."></h1>
 
-<p align="center"><b>I trained five command-line tools into a small AI model.<br>It now starts on 63 tokens instead of 5,201, in half a second instead of nine,<br>and it gets more commands right.</b></p>
+<p align="center"><b>I trained five command-line tools into a small AI model.<br>It now starts on 63 tokens instead of 5,201, in 0.6 seconds instead of 8.8,<br>and it gets more commands right.</b></p>
 
 <p align="center">
 <img alt="model: Inkling 2 Mini" src="https://img.shields.io/badge/model-Inkling%202%20Mini-6f42c1">
 <img alt="trained on Tinker" src="https://img.shields.io/badge/trained%20on-Tinker-0a7ea4">
 <img alt="prompt: 63 tokens instead of 5,201" src="https://img.shields.io/badge/prompt-63%20tokens%20instead%20of%205%2C201-2ea44f">
 <img alt="training: $2.29 per run" src="https://img.shields.io/badge/training-%242.29%20per%20run-f0b429">
-<img alt="starts 18x faster on a Mac" src="https://img.shields.io/badge/starts-18x%20faster%20on%20a%20Mac-2ea44f">
+<img alt="starts 15x faster on a Mac" src="https://img.shields.io/badge/starts-15x%20faster%20on%20a%20Mac-2ea44f">
 <img alt="blind tests: 3" src="https://img.shields.io/badge/blind%20tests-3-informational">
 <img alt="tests: 252 passing" src="https://img.shields.io/badge/tests-252%20passing-2ea44f">
 <img alt="license: MIT, CC BY 4.0, Apache 2.0" src="https://img.shields.io/badge/license-MIT%20%C2%B7%20CC%20BY%204.0%20%C2%B7%20Apache%202.0-lightgrey">
@@ -16,7 +16,8 @@
 | | 📘 Tools explained in the prompt (the usual way) | 🧠 Tools trained into the model |
 |---|---|---|
 | 🔤 Tokens it reads before it starts | 5,201 | **63** (83x fewer) |
-| ⏱️ Wait before its first word, on a Mac | 8.8 seconds | **0.5 seconds** (18x faster) |
+| ⏱️ Wait before its first word, on a Mac, nothing cached | 8.8 seconds | **0.6 seconds** (15x faster) |
+| 🏁 Command written and ready to run, same Mac | 12.3 seconds | **2.8 seconds** (4x faster) |
 | ✅ Right command, on 140 requests it had never seen | 102 | **108** (more accurate on all three training runs) |
 | 🤚 Left its tools alone when none was needed, of 60 | 48 | **60** |
 | 💵 Cost | the manuals in every prompt, forever | **$2.29** of training, once |
@@ -25,7 +26,7 @@
 >
 > ✨ **Potential:** what if the tools were trained into the model itself, so the manual never went into the prompt at all?
 >
-> ✅ **Proof:** it works. **63 tokens** instead of 5,201. **Half a second** instead of 8.8. And it is more accurate: **108** right against 102 on 140 requests it had never seen, ahead on all three training runs. One training run cost **$2.29**. Try it: `git clone https://github.com/shoemoney/tools-in-the-weights && cd tools-in-the-weights && ./setup.sh`
+> ✅ **Proof:** it works. **63 tokens** instead of 5,201. **0.6 seconds** before its first word instead of 8.8. And it is more accurate: **108** right against 102 on 140 requests it had never seen, ahead on all three training runs. One training run cost **$2.29**. Try it: `git clone https://github.com/shoemoney/tools-in-the-weights && cd tools-in-the-weights && ./setup.sh`
 
 <p align="center">
 <picture>
@@ -38,7 +39,7 @@
 <p align="center"><a href="#-the-story">📖 The story</a> · <a href="#-results">📊 Results</a> · <a href="#️-the-stopwatch">⏱️ The stopwatch</a> · <a href="#-how-i-tested-it">🔬 How I tested it</a> · <a href="#-do-it-yourself">🚀 Do it yourself</a></p>
 
 > [!IMPORTANT]
-> **Faster, smaller, and more accurate on every run.** Three training runs got 108, 104 and 112 commands right out of 140, against 102 and 103 for the stock model with the manuals. The fine print: each gap is a handful of requests, small enough that luck could explain it, and most of the lead comes from one tool. The numbers are all below. What is solid: the prompt is 98.8% smaller, the model starts 18 times sooner on a Mac with nothing cached, and it reaches for tools nobody asked for far less often (it left them alone on 60 and 57 of 60 requests on its two training runs, against 48). What it cost: it invents an option now and then, and one tool got worse. Everything is laid out below, including what I got wrong along the way.
+> **Faster, smaller, and more accurate on every run.** Three training runs got 108, 104 and 112 commands right out of 140, against 102 and 103 for the stock model with the manuals. The fine print: each gap is a handful of requests, small enough that luck could explain it, and most of the lead comes from one tool. The numbers are all below. What is solid: the prompt is 98.8% smaller, the model starts 15 times sooner on a Mac with nothing cached, and it reaches for tools nobody asked for far less often (it left them alone on 60 and 57 of 60 requests on its two training runs, against 48). What it cost: it invents an option now and then, and one tool got worse. Everything is laid out below, including what I got wrong along the way.
 
 ## 📖 The story
 
@@ -100,7 +101,7 @@ Each of its eight commands has a page like this of its own. The model has to tak
 
 **It worked, and it was slow.** With the manuals in the prompt the model used the tools and I got the results I wanted. But it had to read all 5,200 tokens before it could write a single word. On my Mac Studio that is **8.8 seconds of waiting** before anything happens. There is a trick called prompt caching that keeps a prompt the model has already read in memory, and with the manuals cached the wait fell to a quarter of a second. But a cache only helps while it is still there. I was calling this three or four times a day, so every call started cold.
 
-**So I wondered: could I train the tools into the model?** Yes. I generated 8,171 short example conversations (a request, the right command, what the tool printed, the answer) and used Thinking Machines' Tinker service to train them into the model. What comes out is a small add-on file, an adapter, that sits on top of the model. One training run cost $2.29. With it the prompt is one sentence of instruction plus my request: **63 tokens instead of 5,201, and half a second instead of 8.8.**
+**So I wondered: could I train the tools into the model?** Yes. I generated 8,171 short example conversations (a request, the right command, what the tool printed, the answer) and used Thinking Machines' Tinker service to train them into the model. What comes out is a small add-on file, an adapter, that sits on top of the model. One training run cost $2.29. With it the prompt is one sentence of instruction plus my request: **63 tokens instead of 5,201, and 0.6 seconds instead of 8.8.**
 
 The rest of this page is how I checked that it still gets the commands right, what it cost, and how to do it yourself.
 
@@ -181,7 +182,7 @@ You do not need a machine learning background to follow this. These are the only
 
 A person who has used a tool for a year does not open the manual each time. I wanted to know whether a model can get to the same place: learn the tools once, in training, and then work from a prompt with no tool text in it.
 
-The question matters most for small models running on your own computer, where every extra token in the prompt is time you sit and wait: 8.8 seconds against half a second on my Mac. [The stopwatch](#️-the-stopwatch) has the details.
+The question matters most for small models running on your own computer, where every extra token in the prompt is time you sit and wait: 8.8 seconds against 0.6 on my Mac. [The stopwatch](#️-the-stopwatch) has the details.
 
 ## 🛠️ The five tools
 
@@ -286,24 +287,29 @@ The generator is in [`study/code/`](study/code/) and the finished data is on Hug
 
 How to read it:
 
-- **Right first command, 108 against 102.** A lead of 4.3 points, with a range of -5.0 to +13.6. The range includes zero, so this is a tie. A loss of more than 10 points is ruled out, which was the bar I set in advance.
+- **Right first command, 108 against 102.** A lead of 4.3 points, with a range of -5.0 to +13.6. The range includes zero, so on this one test the lead could be luck. The second training run (104) and my later rerun (112 against 103) came out ahead too. A loss of more than 10 points is ruled out, which was the bar I set in advance.
 - **The stock model with nothing scored 0.** It has no way to know the tools exist. That row is the evidence that the trained model's skill comes from its weights.
 - **No tool when none was needed, 60 against 48.** A 20-point lead with a range of +10 to +30. This one is real.
 - **The price.** The trained model reads 3% of the tokens. A service that remembers a repeated prompt (prompt caching) would shrink the price gap a lot, so treat $0.022 against $0.383 as the uncached case.
 
 ### ⏱️ The stopwatch
 
-How long the model takes to **start writing**, on a Mac Studio (M1 Ultra, 64 GB) running a 4-bit build of Inkling 2 Mini. The model is already loaded, nothing is cached between requests, and the prompts are the exact ones from the test, for twelve of its requests.
+Both contestants on the same Mac Studio (M1 Ultra, 64 GB), running a 4-bit build of Inkling 2 Mini: one with the trained adapter loaded and no manuals, the other stock with the manuals in the prompt. The model is already in memory, nothing is cached between requests, and the prompts are the exact ones from the test, for twelve of its requests.
 
-| Prompt | Tokens to read | Wait before the first word (middle of 12) | Range |
+| Contestant | Tokens to read | ⏱️ First word | 🏁 Command written |
 |---|---|---|---|
-| 🧠 The trained model's prompt: one instruction, no manuals | 60 | **0.48 s** | 0.41 to 0.63 s |
-| 📘 Stock model + the five manuals | 5,198 | 8.77 s | 8.75 to 9.13 s |
-| 📘 The same, with the manuals already cached in memory | 5,198 | 0.26 s | 0.21 to 0.46 s |
+| 🧠 Trained model, no manuals | 60 | **0.59 s** (0.50 to 0.63) | **2.77 s** (2.29 to 3.35) |
+| 📘 Stock model + the five manuals | 5,198 | 8.78 s (8.76 to 8.80) | 12.25 s (10.84 to 14.64) |
+| 📘 The same, with the manuals already cached in memory | 5,198 | 0.26 s (0.21 to 0.46) | not timed |
+
+Each number is the middle one of twelve requests, with the lowest and highest in brackets. The scripts, the raw results and how to run them on your own Mac are in [`study/timing/`](study/timing/).
 
 How to read it:
 
-- **Reading the manuals is the wait.** This Mac reads about 590 tokens a second, so 5,200 tokens is nearly nine seconds before the first word. Sixty tokens is half a second.
+- **Reading the manuals is the wait.** This Mac reads about 590 tokens a second, so 5,200 tokens is nearly nine seconds before the first word. Sixty tokens is over in about half a second.
+- **The trained model is done before the other one starts.** It has the whole command written 2.8 seconds after the request arrives. The stock model is still reading its manuals then, and finishes at 12.3 seconds.
+- **The adapter is not free.** It is loaded beside the model as an add-on, and that slowed the writing from 23 tokens a second to 17. That cost is already inside the 2.8 seconds.
+- **This is a stopwatch, not a second accuracy test.** The Mac runs a compressed (4-bit) copy of the model. On these twelve requests it called the right tool every time and wrote the same command as the Tinker run on eight; the other four differ in an option, a search word or the order of options. Every accuracy number on this page comes from the 200-request test on Tinker.
 - **A cache hides it, while the cache lasts.** With the manuals kept in memory from an earlier request the stock model starts in a quarter of a second. An agent that runs a few times a day does not get that: every call starts cold.
 - **In the cloud it is money, not time.** On Tinker's servers both versions returned their first turn in about 2.3 seconds (24 timed requests each). Big server GPUs read 5,200 tokens in a blink. There the manuals cost about 17 times more per request.
 - **A slower computer waits longer.** These numbers are one machine. A laptop reads more slowly than a Mac Studio, so the gap grows.
@@ -328,7 +334,7 @@ Right first commands on the third blind test.
 | 🔎 `web_search` | 26 | 20 | 12 | 🧠 trained (see the surprise below) |
 | 📰 `fetch_trending` | 28 | 19 | 23 | 📘 manuals |
 | 🗒️ `memit` | 24 | 17 | 22 | 📘 manuals |
-| **All five** | **140** | **108** | **102** | a tie |
+| **All five** | **140** | **108** | **102** | 🧠 trained, by 6 |
 
 </details>
 
@@ -382,7 +388,7 @@ Full write-ups: [`RESULTS.md`](study/RESULTS.md), [`RESULTS-2.md`](study/RESULTS
 | The trained model is far better at leaving tools alone when none is needed (60 of 60 against 48 of 60). | That this holds on every training run. The second run of the same recipe scored 57 of 60. |
 | It finishes the whole job more often (106 against 72 exact, 197 against 170 answered). | That its final answers are better. My automatic check could not tell the contestants apart. |
 | The knowledge is in the weights: the same model without the adapter and without manuals scores 0. | That it is faster **everywhere**. On cloud servers both versions took about 2.3 seconds, and with the manuals cached the stock model starts just as fast. The saving in time is for cold starts on your own hardware. |
-| It starts 18 times sooner on a Mac with nothing cached: 0.5 seconds before the first word against 8.8. And it costs a few dollars: $2.29 of training per run, about $23 for all three rounds including my mistakes. | That it carries over to other tools, other models, or the real, messy internet. The tools ran against a made-up web. |
+| It starts 15 times sooner on a Mac with nothing cached: 0.6 seconds before the first word against 8.8, and the command is written in 2.8 seconds against 12.3. And it costs a few dollars: $2.29 of training per run, about $23 for all three rounds including my mistakes. | That it carries over to other tools, other models, or the real, messy internet. The tools ran against a made-up web. |
 
 ## 🤯 Four things I did not expect
 

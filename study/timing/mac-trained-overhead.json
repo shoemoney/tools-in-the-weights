@@ -1,0 +1,48 @@
+{
+ "method": "Same 57-token d004 prompt, identical 38 forced continuation inputs, fresh caches, one warmup and three trials per arm; direct single-token forward + mx.eval(logits).",
+ "runs": [
+  {
+   "tokens": 38,
+   "seconds": 2.3309290000470355,
+   "tokens_per_second": 16.30251286042312,
+   "arm": "with_wrappers"
+  },
+  {
+   "tokens": 38,
+   "seconds": 2.3344406250398606,
+   "tokens_per_second": 16.277989507379804,
+   "arm": "with_wrappers"
+  },
+  {
+   "tokens": 38,
+   "seconds": 2.3573609580053017,
+   "tokens_per_second": 16.119720601529764,
+   "arm": "with_wrappers"
+  },
+  {
+   "tokens": 38,
+   "seconds": 1.656938667059876,
+   "tokens_per_second": 22.93386035068419,
+   "arm": "without_wrappers"
+  },
+  {
+   "tokens": 38,
+   "seconds": 1.6589498749235645,
+   "tokens_per_second": 22.906056761811946,
+   "arm": "without_wrappers"
+  },
+  {
+   "tokens": 38,
+   "seconds": 1.657514916965738,
+   "tokens_per_second": 22.925887188733814,
+   "arm": "without_wrappers"
+  }
+ ],
+ "median_tps": {
+  "with_wrappers": 16.277989507379804,
+  "without_wrappers": 22.925887188733814
+ },
+ "throughput_reduction_pct": 28.997340982384767,
+ "per_token_time_increase_pct": 40.8397958380555,
+ "peak_memory_gb": 18.609900888
+}

@@ -1,0 +1,49 @@
+{
+ "passed": true,
+ "cases": [
+  {
+   "sorted": false,
+   "shared_a": true,
+   "shared_b": false,
+   "max_error": 1.9073486328125e-06
+  },
+  {
+   "sorted": false,
+   "shared_a": false,
+   "shared_b": true,
+   "max_error": 9.5367431640625e-07
+  },
+  {
+   "sorted": false,
+   "shared_a": false,
+   "shared_b": false,
+   "max_error": 9.5367431640625e-07
+  },
+  {
+   "sorted": true,
+   "shared_a": true,
+   "shared_b": false,
+   "max_error": 9.5367431640625e-07
+  },
+  {
+   "sorted": true,
+   "shared_a": false,
+   "shared_b": true,
+   "max_error": 5.960464477539062e-07
+  },
+  {
+   "sorted": true,
+   "shared_a": false,
+   "shared_b": false,
+   "max_error": 4.76837158203125e-07
+  },
+  {
+   "interleaved_row": 0,
+   "max_error": 9.5367431640625e-07
+  },
+  {
+   "interleaved_row": 1,
+   "max_error": 9.5367431640625e-07
+  }
+ ]
+}
