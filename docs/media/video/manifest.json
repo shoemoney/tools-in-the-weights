@@ -212,6 +212,35 @@
    }
   }
  ],
+ "stopwatch": {
+  "heading": "On my Mac, nothing cached",
+  "left_name": "Stock + manuals",
+  "right_name": "Trained",
+  "y0": 235,
+  "dy": 290,
+  "rows": [
+   {
+    "label": "Wait before its first word",
+    "left": 8.8,
+    "right": 0.6,
+    "max": 12.3,
+    "unit": "sec",
+    "decimals": 1
+   },
+   {
+    "label": "Command written and ready to run",
+    "left": 12.3,
+    "right": 2.8,
+    "max": 12.3,
+    "unit": "sec",
+    "decimals": 1
+   }
+  ],
+  "small": [
+   "M1 Ultra Mac Studio, 4-bit build, trained adapter loaded. Middle of 12 requests.",
+   "On cloud servers both take about 2.3 seconds: there the manuals cost money, not time."
+  ]
+ },
  "scoreboard": {
   "heading": "200 requests neither had seen",
   "left_name": "Stock + manuals",
@@ -238,7 +267,7 @@
    }
   ],
   "small": [
-   "The 6-request lead on first commands is within the noise. Tools were a test fixture.",
+   "Ahead on all 3 training runs (108, 104, 112 against 102, 103). The gaps are small. Tools were a test fixture.",
    "Full method and logs: github.com/shoemoney/tools-in-the-weights"
   ]
  },

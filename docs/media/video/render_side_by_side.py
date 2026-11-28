@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFont
 W, H = 1920, 1080
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-TITLE_S, CAP_S, SCREEN_S, BOARD_S, CLOSE_S = 4.0, 3.5, 12.5, 11.0, 3.0
+TITLE_S, CAP_S, SCREEN_S, CLOCK_S, BOARD_S, CLOSE_S = 4.0, 3.5, 12.5, 9.0, 11.0, 3.0
 
 BG = (10, 14, 19)
 PANEL = (17, 25, 35)
@@ -284,15 +284,14 @@ def take_scene(man, take, n, total, tt):
     return img
 
 
-def board_scene(man, t):
-    sb = man["scoreboard"]
+def board_scene(sb, t):
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
     ctext(d, 40, sb["heading"], font("sans", "b", 72), mix(TEXT, ease(prog(t, 0, 0.5))))
     f_l, f_n, f_v = font("sans", "s", 46), font("sans", "r", 36), font("sans", "b", 48)
     x_name, x_bar, bar_w = 70, 520, 1020
     for i, r in enumerate(sb["rows"]):
-        y = 165 + i * 235
+        y = sb.get("y0", 165) + i * sb.get("dy", 235)
         t0 = 0.8 + i * 1.7
         fa = ease(prog(t, t0 - 0.2, 0.4))
         d.text((x_name, y), r["label"], font=f_l, fill=mix(TEXT, fa))
@@ -306,8 +305,7 @@ def board_scene(man, t):
             cw = int(w * p)
             if cw > 0:
                 d.rounded_rectangle((x_bar, by, x_bar + max(cw, 14), by + 52), 14, fill=col)
-            shown = int(round(val * p))
-            s = "{:,}".format(shown) + (" " + r["unit"] if r.get("unit") else "")
+            s = "{:,.{n}f}".format(val * p, n=r.get("decimals", 0)) + (" " + r["unit"] if r.get("unit") else "")
             if p > 0:
                 d.text((x_bar + max(cw, 14) + 18, by - 2), s, font=f_v, fill=TEXT)
     fs = font("sans", "r", 32)
@@ -332,7 +330,9 @@ def build_timeline(man):
     for i, tk in enumerate(man["takes"]):
         segs.append(("caption", CAP_S, (i, tk)))
         segs.append(("take", SCREEN_S, (i, tk)))
-    segs.append(("board", BOARD_S, None))
+    if man.get("stopwatch"):
+        segs.append(("board", CLOCK_S, man["stopwatch"]))
+    segs.append(("board", BOARD_S, man["scoreboard"]))
     segs.append(("close", CLOSE_S, None))
     return segs, total
 
@@ -361,8 +361,8 @@ def key_and_draw(man, segs, total, t):
         k = (kind, i) + take_params(lt, tk)
         return k, lambda: take_scene(man, tk, i + 1, total, lt)
     if kind == "board":
-        k = (kind, q(prog(lt, 0, 7.0), 210))
-        return k, lambda: board_scene(man, lt)
+        k = (kind, data["heading"], q(prog(lt, 0, 7.0), 210))
+        return k, lambda: board_scene(data, lt)
     k = (kind, q(prog(lt, 0, 1.2), 36))
     return k, lambda: close_scene(man, lt)
 

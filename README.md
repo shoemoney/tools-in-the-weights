@@ -31,10 +31,10 @@
 <p align="center">
 <picture>
 <source media="(max-width: 600px)" srcset="docs/media/chart-scoreboard.svg">
-<img src="docs/media/side-by-side.gif" width="900" alt="Side by side replay: on the first request the stock model reads 5,195 tokens with its manuals and the trained model reads 57; both are given the same four requests. They write the same date command; asked to order a pizza the stock model lists the saved notes while the trained model just answers; the stock model calls a search function it was never given while the trained model runs the search; and the trained model gets one wrong that the stock model gets right. A scoreboard follows: 102 against 108 right first commands, 48 against 60 requests left alone, 5,201 against 63 tokens.">
+<img src="docs/media/side-by-side.gif" width="900" alt="Side by side replay: on the first request the stock model reads 5,195 tokens with its manuals and the trained model reads 57; both are given the same four requests. They write the same date command; asked to order a pizza the stock model lists the saved notes while the trained model just answers; the stock model calls a search function it was never given while the trained model runs the search; and the trained model gets one wrong that the stock model gets right. Then a stopwatch on a Mac: 8.8 seconds against 0.6 before the first word, and 12.3 against 2.8 to a written command. A scoreboard follows: 102 against 108 right first commands, 48 against 60 requests left alone, 5,201 against 63 tokens.">
 </picture>
 </p>
-<p align="center"><sub>The full side-by-side video, 82 seconds of real test requests including the one the trained model gets wrong: <a href="docs/media/side-by-side.mp4">side-by-side.mp4</a></sub></p>
+<p align="center"><sub>The full side-by-side video, 91 seconds: four real test requests, including the one the trained model gets wrong, then the stopwatch and the scoreboard: <a href="docs/media/side-by-side.mp4">side-by-side.mp4</a></sub></p>
 
 <p align="center"><a href="#-the-story">📖 The story</a> · <a href="#-results">📊 Results</a> · <a href="#️-the-stopwatch">⏱️ The stopwatch</a> · <a href="#-how-i-tested-it">🔬 How I tested it</a> · <a href="#-do-it-yourself">🚀 Do it yourself</a></p>
 
@@ -43,19 +43,20 @@
 
 ## 📖 The story
 
-**I liked the model, so I gave it chores.** I first played with Inkling 2 Mini while writing my book [*AI Memory*](https://shoemoneybooks.com) (free to read). I liked it enough that it was the first model I reached for when I wanted an agent to run a few routine tasks a few times a day: check what is trending on a topic, search the web, read a page, work out a date, remember a note.
+**I liked the model, so I gave it chores.** I first played with the Thinking Machines Inkling 2 model while writing my book [*AI Memory*](https://shoemoneybooks.com), available for free. I really liked the model, so it was the first one I called on when I was setting up a local agent to run some routine tasks a few times a day: check what is trending on a topic, search the web, read a page, work out a date, remember a note.
 
-**The stock model could not do any of it.** A model on its own cannot see today's news or today's date, and it forgets everything between sessions. On the test below it got 0 of 140.
+**But the stock model did not know how to do the tasks.** A model on its own cannot see today's news or today's date, and it forgets everything between sessions. On the test below it got 0 of 140.
 
-**So I built it tools.** Five small command-line programs it could call. One takes a topic and makes a plain web request to public news feeds for the current headlines. The others search the web, read a page, do date math and keep notes. They are [listed below](#️-the-five-tools).
+**So I built scripts and tools it could call.** For instance `fetch_trending`: you give it a topic as an argument and it makes a simple web request to public news feeds, looking for what is trending. The others search the web, read a page, do date math and keep notes. All five are [listed below](#️-the-five-tools).
 
-**Then I wrote the manual.** A tool is useless to a model that does not know how to call it, so every tool needs instructions. For each tool the manual is the text it prints when you ask it for help:
+**Then I wrote the instructions on how to use each one. I call this writing the manual.** A tool is useless to a model that does not know how to call it. For each tool the manual is the text it prints when you ask it for help:
 
 - one line on what the tool is for
 - the exact shape of a command
 - every option, with its limits and its default
 - what the output looks like
 - what each exit code means
+- how to get more help
 - a handful of examples
 
 Two of the tools, dates and notes, have subcommands (18 between them), and each subcommand has a help page of its own. Together the manuals for these five small tools come to about **5,200 tokens**, which is several pages. The usual way to give a model tools is to paste all of it into the prompt, in front of every request.
@@ -99,9 +100,9 @@ Each of its eight commands has a page like this of its own. The model has to tak
 
 </details>
 
-**It worked, and it was slow.** With the manuals in the prompt the model used the tools and I got the results I wanted. But it had to read all 5,200 tokens before it could write a single word. On my Mac Studio that is **8.8 seconds of waiting** before anything happens. There is a trick called prompt caching that keeps a prompt the model has already read in memory, and with the manuals cached the wait fell to a quarter of a second. But a cache only helps while it is still there. I was calling this three or four times a day, so every call started cold.
+**It worked, and it took a looooong time.** While it could now run the tools and get the results I wanted, the model had to read all 5,200 tokens before it could write a single word. On my Mac Studio that is **8.8 seconds of waiting** before anything happens, and 12.3 seconds before the command is written. There is a trick called prompt caching that keeps a prompt the model has already read in memory, and with the manuals cached the wait fell to a quarter of a second. But because I was only calling this 3 or 4 times a day, the prompt was never cached. Every call started cold.
 
-**So I wondered: could I train the tools into the model?** Yes. I generated 8,171 short example conversations (a request, the right command, what the tool printed, the answer) and used Thinking Machines' Tinker service to train them into the model. What comes out is a small add-on file, an adapter, that sits on top of the model. One training run cost $2.29. With it the prompt is one sentence of instruction plus my request: **63 tokens instead of 5,201, and 0.6 seconds instead of 8.8.**
+**So I wondered: could I train these tools into the weights?** The answer is yes. I generated 8,171 short example conversations (a request, the right command, what the tool printed, the answer) and used Thinking Machines' Tinker service to train them into the model. What comes out is a small add-on file, an adapter, that sits on top of the model. One training run cost $2.29. With it the prompt is one sentence of instruction plus my request. My results: **63 tokens instead of 5,201, the first word in 0.6 seconds instead of 8.8, and the command written in 2.8 seconds instead of 12.3.**
 
 The rest of this page is how I checked that it still gets the commands right, what it cost, and how to do it yourself.
 
@@ -370,7 +371,7 @@ Differences are in percentage points, paired over the same requests, with a 95% 
 
 | Question | First training run | Second training run | Verdict |
 |---|---|---|---|
-| Is the trained model no worse than the manuals (not more than 10 points behind)? | +4.3 (-5.0 to +13.6) | +1.4 (-7.9 to +10.0) | ✅ Not worse. ❌ Not better. |
+| Is the trained model no worse than the manuals (not more than 10 points behind)? | +4.3 (-5.0 to +13.6) | +1.4 (-7.9 to +10.0) | ✅ Not worse, the bar I set. Ahead on both runs, inside the noise. |
 | The same, leaving out the 26 `web_search` requests | -1.8 (-11.4 to +7.9) | -3.5 (-14.0 to +6.2) | ⚠️ The 10-point bar is not met without that tool |
 | Did round 3 lose ground against round 2's adapter? | +3.6 (-3.6 to +10.7) | +0.7 (-6.4 to +7.9) | ✅ No ground lost |
 | Fewer needless calls than round 2's adapter? | +6.7 (+1.7 to +13.3) | +1.7 (-6.7 to +10.0) | ✅ on one run, ❌ not shown on the other |
