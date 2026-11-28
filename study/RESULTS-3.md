@@ -121,6 +121,26 @@ Seed 0 made no unrequested call on any of the six tests (363 no-tool requests). 
 - **Limits of this test.** Its author is the same model family as the first blind test's author, and 49 of its 140 tool requests share a four-word run with earlier training requests (24 of 110 on the second test). The split by wording above does not show the adapter leaning on that overlap, but the test is less independent than the second one. The kinds of no-tool request in the test and in the new training data were chosen by the same person.
 - Everything round one and two could not show still stands: speed, search quality, reading comprehension, other tools.
 
+## Addendum: a rerun from the reproduction guide (outside the plan)
+
+Run 2026-11-27, after everything above was written. To check the public reproduction guide, its steps were followed from a clean checkout: one more training run of the round-three recipe (same data, same settings, seed 0) and one more pass of the third blind test for the stock model with the full manuals and for the new adapter. Every number above was known by then and the blind file had been read, so this is a check of the guide and one more look at the spread between runs. It belongs to no hypothesis and changes no verdict.
+
+| | New adapter | Stock model with the full manuals, sampled again |
+|---|---|---|
+| First command right, of 140 | 112 | 103 |
+| No call when none was needed, of 60 | 59 | 48 |
+| Whole sequence exact, of 140 | 110 | 79 |
+| First calls rejected by the tool | 4 of 139 | not recomputed |
+| Finished with an answer, of 200 | 198 | 168 |
+| Prompt tokens, first turn | 63 | 5,201 |
+| List price for the 200 requests | $0.023 | $0.376 |
+
+- New adapter minus the stock model on first command right: +6.4 points (-2.1 to +15.0); without the `web_search` rows 89 against 91, -1.8 (-11.4 to +7.9). On no-call requests: +18.3 (+8.3 to +30.0). Paired bootstrap, 10,000 draws, seed 0. The picture is the one above: level on first commands, ahead on leaving tools alone, and the lead on first commands is `web_search` (23 against 12).
+- By tool, new adapter and stock: `dateit` 27 and 20, `fetch_trending` 19 and 25, `memit` 18 and 23, `readit` 25 and 23, `web_search` 23 and 12.
+- Three training runs of the round-three recipe have now scored 108, 104 and 112 on first commands and 60, 57 and 59 on no-call requests. The stock model with the full manuals scored 102 and 103 on two samplings.
+- Training took 37 minutes and cost $2.29 in trained tokens; each pass of the blind test took about a minute.
+- Logs: `evidence3/guide-rerun/`.
+
 ## Cost
 
 About $8 at list prices against a $30 cap: $0.30 for the repair, $0.58 for supplement three's answers, $2.29 for each training run, and about $2.40 for every evaluation including the mistaken runs.

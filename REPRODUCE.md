@@ -1,6 +1,6 @@
 # 🧪 Reproduce it, step by step
 
-This page takes you from an empty folder to the numbers in the README. Every command is copy and paste. Steps 1 to 4 are free and need no account. Steps 5 to 8 use Tinker, the paid training service, and cost about $5 in total.
+This page takes you from an empty folder to the numbers in the README. Every command is copy and paste. Steps 1 to 4 are free and need no account. Steps 5 to 8 use Tinker, the paid training service, and cost under $5 in total.
 
 New to the words used here (model, prompt, token, adapter)? Read the [glossary in the README](README.md#-words-you-need-plain-english) first. It takes three minutes.
 
@@ -12,8 +12,8 @@ New to the words used here (model, prompt, token, adapter)? Read the [glossary i
 | 4 | Recompute every round-three number in the README from our logs | free | 1 minute |
 | 5 | Get a Tinker key | free to sign up | 5 minutes |
 | 6 | Ask what training will cost | free | 1 minute |
-| 7 | Train your own copy of the model | $2.29 for training, plus up to about $1.40 for its progress checks | under an hour |
-| 8 | Run the blind test on both models | about $1 | under an hour |
+| 7 | Train your own copy of the model | $2.29 for training, plus up to about $1.40 for its progress checks | about 40 minutes |
+| 8 | Run the blind test on both models | about $0.40 | a few minutes |
 
 ## What you need first
 
@@ -146,7 +146,7 @@ export ADAPTER=$(grep -o 'tinker://[^"]*sampler_weights/final' $REPO/logs/my-v3/
 echo $ADAPTER
 ```
 
-## Step 8: run the blind test (about $1)
+## Step 8: run the blind test (about $0.40)
 
 First the stock model reading the full manuals. `TOOLSKIT_MANUAL=full` matters: without it the stock model gets a shorter manual and scores lower (we made that mistake once; see "Changes from the plan" in [`study/RESULTS-3.md`](study/RESULTS-3.md)).
 
@@ -169,6 +169,8 @@ $PY eval.py --data-path $DATA --test-file ../blind3.jsonl \
 Each run prints a summary when it ends. Look for `first_command_right` (ours: 102 of 140 for the stock model, 108 of 140 for the trained one) and `no_tool_right` (ours: 48 and 60 of 60). To check the prompt sizes before spending, add `--dry-run` to either command: it prints the first request's prompt size for each contestant, which should be about 5,200 tokens for `manual` and about 60 for `adapter`. Our stock-model run cost $0.38 and the trained-model run $0.02 at list prices.
 
 **Your numbers will not match ours exactly.** The model picks its words with some randomness, each request is run once, and two training runs on the same data differ (ours scored 108 and 104). A result within a few requests of ours is a successful reproduction.
+
+**We followed this guide ourselves.** On 2026-11-27 we ran steps 1 to 8 from a clean checkout, exactly as written. Training took 37 minutes and each test run about a minute. The stock model with the manuals scored 103 of 140 and 48 of 60; the freshly trained adapter scored 112 of 140 and 59 of 60. That run was made after the study was finished, so it is reported as an addendum in [`study/RESULTS-3.md`](study/RESULTS-3.md) and is not in the study's tables. Its logs are in `study/evidence3/guide-rerun/`.
 
 ## Going further
 

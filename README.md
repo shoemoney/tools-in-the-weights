@@ -24,7 +24,7 @@
 <img src="docs/media/side-by-side.gif" width="900" alt="Side by side replay: on the first request the stock model reads 5,195 tokens with its manuals and the trained model reads 57; both are given the same four requests. They write the same date command; asked to order a pizza the stock model lists the saved notes while the trained model just answers; the stock model calls a search function it was never given while the trained model runs the search; and the trained model gets one wrong that the stock model gets right. A scoreboard follows: 102 against 108 right first commands, 48 against 60 requests left alone, 5,201 against 63 tokens.">
 </picture>
 </p>
-<p align="center"><sub>Four real test requests, then the scoreboard. The full video, with the one the trained model gets wrong: <a href="docs/media/side-by-side.mp4">side-by-side.mp4</a> (82 seconds).</sub></p>
+<p align="center"><sub>The full side-by-side video, 82 seconds of real test requests including the one the trained model gets wrong: <a href="docs/media/side-by-side.mp4">side-by-side.mp4</a></sub></p>
 
 > [!IMPORTANT]
 > **The honest headline is "as good as the manuals", not "better than the manuals".** 108 against 102 is inside the noise for a test this size. What is solid: the prompt is 98.8% smaller, the price per request is about one seventeenth, and the trained model reaches for tools nobody asked for far less often (it left them alone on 60 and 57 of 60 requests on its two training runs, against 48). What it cost: it invents an option now and then, and one tool got worse. Everything is laid out below, including what we got wrong along the way.
@@ -321,7 +321,7 @@ Full write-ups: [`RESULTS.md`](study/RESULTS.md), [`RESULTS-2.md`](study/RESULTS
 
 **2. 🍕 The stock model gets handsy.** Asked to order a pizza, play some jazz or phone a sister, the stock model with the manuals went through the saved notes, or went looking around the computer for a music player. The trained model said it could not do that and moved on. Some of this is our test's doing: the stock model is handed a general "run any command" tool, and exploring is what a helpful assistant does with one.
 
-**3. 🎲 Two training runs disagree as much as two versions do.** We trained the round-3 recipe twice. The runs scored 108 and 104 on commands and 60 and 57 on leaving tools alone, and disagreed on 26 of the 140 tool requests. That spread is as large as the improvement we were trying to measure between rounds. One training run proves little.
+**3. 🎲 Two training runs disagree as much as two versions do.** We trained the round-3 recipe twice. The runs scored 108 and 104 on commands and 60 and 57 on leaving tools alone, and disagreed on 26 of the 140 tool requests. (A third run, made later while testing the guide, scored 112 and 59.) That spread is as large as the improvement we were trying to measure between rounds. One training run proves little.
 
 **4. 🔍 Count the baseline's tokens before you believe your own win.** In round 3 the trained model first looked 10 points ahead. The stock model's prompt was 2,844 tokens where it should have been 5,201: we had handed it the short manuals by mistake. With the full manuals the lead fell to 4. Both runs are published.
 
@@ -338,7 +338,9 @@ The full walk-through, with what you should see at every step and a troubleshoot
 | 5️⃣ | Get a Tinker key | free to sign up |
 | 6️⃣ | Ask what training will cost (it prints the price first) | free |
 | 7️⃣ | Train your own adapter | $2.29, plus up to about $1.40 for its progress checks |
-| 8️⃣ | Run the blind test on the stock model and on yours | about $1 |
+| 8️⃣ | Run the blind test on the stock model and on yours | about $0.40 |
+
+We followed the guide ourselves from a clean checkout before publishing it: setup took under four minutes, training 37 minutes, and the fresh adapter scored 112 of 140 against 103 for the stock model with the manuals, and 59 of 60 against 48. That rerun came after the study was finished, so it sits in an addendum to [`RESULTS-3.md`](study/RESULTS-3.md) and not in the tables above.
 
 You need Linux or macOS, Python 3.11 or newer and Go 1.26 or newer. You do **not** need a graphics card: the model runs on Tinker's servers.
 
@@ -349,7 +351,7 @@ cd tools-in-the-weights
 ```
 
 > [!TIP]
-> Steps 1 to 4 let you check our arithmetic without an account or a cent. Steps 5 to 8 train the model from our data and test it, for about $5.
+> Steps 1 to 4 let you check our arithmetic without an account or a cent. Steps 5 to 8 train the model from our data and test it, for under $5.
 
 ## 📦 Where everything is
 
