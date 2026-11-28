@@ -17,7 +17,7 @@
 |---|---|---|
 | 🔤 Tokens it reads before it starts | 5,201 | **63** (83x fewer) |
 | ⏱️ Wait before its first word, on a Mac | 8.8 seconds | **0.5 seconds** (18x faster) |
-| ✅ Right command, on 140 requests it had never seen | 102 | **108** (a tie) |
+| ✅ Right command, on 140 requests it had never seen | 102 | **108** (higher on all three training runs) |
 | 🤚 Left its tools alone when none was needed, of 60 | 48 | **60** |
 | 💵 Cost | the manuals in every prompt, forever | **$2.29** of training, once |
 
@@ -25,7 +25,7 @@
 >
 > ✨ **Potential:** what if the tools were trained into the model itself, so the manual never went into the prompt at all?
 >
-> ✅ **Proof:** it works. **63 tokens** instead of 5,201. **Half a second** instead of 8.8. Just as accurate on 140 requests it had never seen (**108** right against 102). One training run cost **$2.29**. Try it: `git clone https://github.com/shoemoney/tools-in-the-weights && cd tools-in-the-weights && ./setup.sh`
+> ✅ **Proof:** it works. **63 tokens** instead of 5,201. **Half a second** instead of 8.8. It also scored higher on 140 requests it had never seen (**108** right against 102), and did so on all three training runs. One training run cost **$2.29**. Try it: `git clone https://github.com/shoemoney/tools-in-the-weights && cd tools-in-the-weights && ./setup.sh`
 
 <p align="center">
 <picture>
@@ -38,7 +38,7 @@
 <p align="center"><a href="#-the-story">📖 The story</a> · <a href="#-results">📊 Results</a> · <a href="#️-the-stopwatch">⏱️ The stopwatch</a> · <a href="#-how-i-tested-it">🔬 How I tested it</a> · <a href="#-do-it-yourself">🚀 Do it yourself</a></p>
 
 > [!IMPORTANT]
-> **Faster and smaller, and just as accurate. Not more accurate.** 108 right against 102 is too small a gap to call a win on a test this size, so I call it a tie. What is solid: the prompt is 98.8% smaller, the model starts 18 times sooner on a Mac with nothing cached, and it reaches for tools nobody asked for far less often (it left them alone on 60 and 57 of 60 requests on its two training runs, against 48). What it cost: it invents an option now and then, and one tool got worse. Everything is laid out below, including what I got wrong along the way.
+> **Faster, smaller, and at least as accurate.** It scored higher on all three training runs: 108, 104 and 112 right, against 102 and 103 for the stock model with the manuals. Each of those gaps is small enough to be luck on a test this size, and most of the lead comes from one tool, so the claim I stand behind is "at least as accurate", not "more accurate". What is solid: the prompt is 98.8% smaller, the model starts 18 times sooner on a Mac with nothing cached, and it reaches for tools nobody asked for far less often (it left them alone on 60 and 57 of 60 requests on its two training runs, against 48). What it cost: it invents an option now and then, and one tool got worse. Everything is laid out below, including what I got wrong along the way.
 
 ## 📖 The story
 
