@@ -6,7 +6,7 @@ Written 2026-11-26, before any answer sampling, training or evaluation for this 
 
 Can a LoRA adapter teach `thinkingmachines/Inkling-2-Mini` to use five real command-line tools, with real subcommands and flags, so that it needs no tool text in its prompt, without doing worse than the stock model given the tools' manuals?
 
-The two earlier studies (`../tools-trained`, `../tools-local`) trained toy commands that took one quoted argument and scored whether the right command was named. This one uses real programs and scores a call by running it.
+The two earlier studies (`../tools-trained`, `../tools-local`, not included in this repository) trained toy commands that took one quoted argument and scored whether the right command was named. This one uses real programs and scores a call by running it.
 
 ## Tools (frozen)
 

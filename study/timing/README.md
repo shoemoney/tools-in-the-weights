@@ -83,7 +83,7 @@ venv/bin/python time_decode_overhead.py      # what the unmerged adapter costs i
 venv/bin/python time_prompts.py models/Inkling-2-Mini-4bit prompts.json my-mac-times.json
 ```
 
-The model download is 16 GB and the adapter 1.5 GB. For Tinker, with `TINKER_API_KEY` set and the study's Python environment:
+The model download is 17 GB and the adapter 1.5 GB. For Tinker, with `TINKER_API_KEY` set and the study's Python environment:
 
 ```bash
 python time_tinker.py prompts.json "$ADAPTER" my-tinker-times.json

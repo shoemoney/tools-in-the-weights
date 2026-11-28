@@ -10,10 +10,12 @@ Re-render the video (run from the repo root):
 python3 docs/media/video/render_side_by_side.py --out docs/media/side-by-side.mp4
 ```
 
-Rebuild the manifest from the logs (stock-with-manuals log first, trained log second):
+Rebuild the manifest from the logs (stock-with-manuals log first, trained log second). The stopwatch scene is read from `study/timing/mac-trained-times.json`; `--timing FILE` points it at another run:
 
 ```
-python3 docs/media/video/extract_takes.py STOCK_LOG.jsonl.gz TRAINED_LOG.jsonl.gz
+python3 docs/media/video/extract_takes.py \
+  study/evidence3/blind3-manual-plain-full/blind3_tools-manual-0bfdb932.jsonl.gz \
+  study/evidence3/blind3-v3/blind3_tools-adapter-v3-453d531a.jsonl.gz
 ```
 
 One poster frame: `... --poster docs/media/poster.png --poster-at 76.5`.

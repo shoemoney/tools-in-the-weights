@@ -4,7 +4,9 @@ and after a long one (about 5,200 tokens). No adapter is loaded here; time_train
 Usage: time_prompts.py MODEL_DIR prompts.json out.json
 prompts.json holds, per request, the exact token ids of the two prompts used in the study:
 "adapter" (one instruction, no tool text) and "manual" (the same instruction plus the five manuals and a bash tool).
-Nothing is cached between requests: every prompt is read from its first token.
+For those two arms nothing is cached between requests: every prompt is read from its first token.
+A third arm, "manual-cached", then times the long prompt with the part every request shares
+(the instruction, the tool and the manuals) already read and kept, so only the request is new.
 """
 import copy
 import json

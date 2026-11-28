@@ -156,6 +156,6 @@ The scoring rule was loosened for free-text arguments before the plan was commit
 | `evidence/generated/` | the same for the generated test (the manual arm's log is gzipped) and its task file |
 | `evidence/manual-check/` | the two manual variants on 100 requests, summaries and gzipped per-episode logs |
 | `evidence/data-manifest.json` | the training data's counts, exit codes, hashes and the six conversations left out |
-| `code/` | the rig; `README.md` has the commands |
+| `code/` | the rig; `RIG.md` has the commands |
 
 Adapter: published at https://huggingface.co/shoemoney/Inkling-2-Mini-five-tools-LoRA (folder `v1/`). Tools: `llm_web_tools` at `cb97819`, `itkit` at `988b57c`.

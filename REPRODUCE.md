@@ -31,7 +31,7 @@ cd tools-in-the-weights
 
 The script makes a private Python environment in `.venv/`, installs the Tinker cookbook, builds the three Go tools, downloads the model's tokenizer (the small file that turns text into tokens) and runs the tests. Nothing in this step talks to a paid service.
 
-**You should see** a line ending in `passed` and then:
+**You should see** a line starting `252 passed, 1 skipped` (the skipped test checks my original round-one files, which are not on your machine) and then:
 
 ```
 Setup done: the five tools run and every test passed. Next: REPRODUCE.md, step 3.
@@ -109,7 +109,7 @@ Tinker is the training service from Thinking Machines Lab, the lab that made the
 export TINKER_API_KEY=paste-your-key-here
 ```
 
-Keep the key out of files you share. Everything below prints its price before it spends.
+Keep the key out of files you share. Training prints its price before it spends anything (step 6). The blind test in step 8 reports what it cost after it has run: about $0.40 for both models.
 
 ## Step 6: ask what training will cost (free)
 

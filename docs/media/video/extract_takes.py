@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build manifest.json (only what the video shows) from the two test logs.
+"""Build manifest.json (only what the video shows) from the two test logs and the Mac timing results.
 
-    extract_takes.py STOCK_LOG.jsonl.gz TRAINED_LOG.jsonl.gz [--out manifest.json]
+    extract_takes.py STOCK_LOG.jsonl.gz TRAINED_LOG.jsonl.gz [--timing mac-trained-times.json] [--out manifest.json]
 """
 import argparse
 import gzip
@@ -116,11 +116,33 @@ def board(rows):
     }
 
 
+def stopwatch(path):
+    """The stopwatch scene: the four medians from the Mac timing run, to one decimal."""
+    with open(path) as f:
+        t = json.load(f)
+    first, turn = t["first_token_s"], t["turn_s"]
+    top = round(turn["manual"]["median"], 1)
+    row = lambda label, d: {"label": label, "left": round(d["manual"]["median"], 1), "right": round(d["trained"]["median"], 1),
+                            "max": top, "unit": "sec", "decimals": 1}
+    return {
+        "heading": "On my Mac, nothing cached",
+        "left_name": "Stock + manuals",
+        "right_name": "Trained",
+        "y0": 235,
+        "dy": 290,
+        "rows": [row("Wait before its first word", first), row("Command written and ready to run", turn)],
+        "small": ["M1 Ultra Mac Studio, 4-bit build, trained adapter loaded. Middle of %d requests." % first["trained"]["n"],
+                  "On cloud servers both take about 2.3 seconds: there the manuals cost money, not time."],
+    }
+
+
 def main():
+    here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser()
     ap.add_argument("stock")
     ap.add_argument("trained")
-    ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "manifest.json"))
+    ap.add_argument("--timing", default=os.path.join(here, "..", "..", "..", "study", "timing", "mac-trained-times.json"))
+    ap.add_argument("--out", default=os.path.join(here, "manifest.json"))
     a = ap.parse_args()
     s_by, s_rows = load(a.stock)
     t_by, t_rows = load(a.trained)
@@ -132,6 +154,7 @@ def main():
         "right_label": "Trained model, no manuals",
         "footer": "Replayed from the test logs. Playback speed is not model speed.",
         "takes": [],
+        "stopwatch": stopwatch(a.timing),
         "scoreboard": {
             "heading": "200 requests neither had seen",
             "left_name": "Stock + manuals",
@@ -141,7 +164,7 @@ def main():
                 {"label": "Left alone when no tool was needed (of %d)" % sb["alone"][1], "left": int(sb["alone"][0]), "right": int(tb["alone"][0]), "max": sb["alone"][1]},
                 {"label": "Prompt read before the first word", "left": sb["prompt"], "right": tb["prompt"], "max": sb["prompt"], "unit": "tokens"},
             ],
-            "small": ["The 6-request lead on first commands is within the noise. Tools were a test fixture.",
+            "small": ["Ahead on all 3 training runs (108, 104, 112 against 102, 103). The gaps are small. Tools were a test fixture.",
                       "Full method and logs: github.com/shoemoney/tools-in-the-weights"],
         },
         "closing": ["Tools in the weights", "github.com/shoemoney/tools-in-the-weights"],
@@ -153,6 +176,7 @@ def main():
                              "left": pane(s), "right": pane(t)})
     with open(a.out, "w") as f:
         json.dump(man, f, indent=1, ensure_ascii=False)
+        f.write("\n")
     print("wrote", a.out)
 
 

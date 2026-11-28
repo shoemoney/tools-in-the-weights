@@ -31,7 +31,7 @@
 <p align="center">
 <picture>
 <source media="(max-width: 600px)" srcset="docs/media/chart-scoreboard.svg">
-<img src="docs/media/side-by-side.gif" width="900" alt="Side by side replay: on the first request the stock model reads 5,195 tokens with its manuals and the trained model reads 57; both are given the same four requests. They write the same date command; asked to order a pizza the stock model lists the saved notes while the trained model just answers; the stock model calls a search function it was never given while the trained model runs the search; and the trained model gets one wrong that the stock model gets right. Then a stopwatch on a Mac: 8.8 seconds against 0.6 before the first word, and 12.3 against 2.8 to a written command. A scoreboard follows: 102 against 108 right first commands, 48 against 60 requests left alone, 5,201 against 63 tokens.">
+<img src="docs/media/side-by-side.gif" width="900" alt="Side by side replay: on the first request the stock model reads 5,195 tokens with its manuals and the trained model reads 57; this cut shows three of the four requests in the full video. They write the same date command; asked to order a pizza the stock model lists the saved notes while the trained model just answers; and the stock model calls a search function it was never given while the trained model runs the search. The fourth request, which the trained model gets wrong, is in the full video linked below. Then a stopwatch on a Mac: 8.8 seconds against 0.6 before the first word, and 12.3 against 2.8 to a written command. A scoreboard follows: 102 against 108 right first commands, 48 against 60 requests left alone, 5,201 against 63 tokens.">
 </picture>
 </p>
 <p align="center"><sub>The full side-by-side video, 91 seconds: four real test requests, including the one the trained model gets wrong, then the stopwatch and the scoreboard: <a href="docs/media/side-by-side.mp4">side-by-side.mp4</a></sub></p>
@@ -307,7 +307,7 @@ Each number is the middle one of twelve requests, with the lowest and highest in
 
 How to read it:
 
-- **Reading the manuals is the wait.** This Mac reads about 590 tokens a second, so 5,200 tokens is nearly nine seconds before the first word. Sixty tokens is over in about half a second.
+- **Reading the manuals is the wait.** This Mac reads about 590 tokens a second, so 5,200 tokens is nearly nine seconds before the first word. With sixty tokens the first word comes in about 0.6 seconds.
 - **The trained model is done before the other one starts.** It has the whole command written 2.8 seconds after the request arrives. The stock model is still reading its manuals then, and finishes at 12.3 seconds.
 - **The adapter is not free.** It is loaded beside the model as an add-on, and that slowed the writing from 23 tokens a second to 17. That cost is already inside the 2.8 seconds.
 - **This is a stopwatch, not a second accuracy test.** The Mac runs a compressed (4-bit) copy of the model. On these twelve requests it called the right tool every time and wrote the same command as the Tinker run on eight; the other four differ in an option, a search word or the order of options. Every accuracy number on this page comes from the 200-request test on Tinker.
@@ -423,7 +423,7 @@ You need Linux or macOS, Python 3.11 or newer and Go 1.26 or newer. You do **not
 ```bash
 git clone https://github.com/shoemoney/tools-in-the-weights
 cd tools-in-the-weights
-./setup.sh          # builds the tools, runs 252 tests, costs nothing
+./setup.sh          # builds the tools, runs 253 tests, costs nothing
 ```
 
 > [!TIP]
@@ -466,13 +466,13 @@ I would sooner you heard these from me.
 - **The trained model sometimes invents things.** Once it wrote `bun buy 2 trucks 2 games`, a program that does not exist. The video keeps that take in.
 - **"Right" is strict.** A sensible command the test's author did not list is scored wrong. This counts against the stock model more often than against the trained one.
 - **A made-up web.** Search results and news pages in the frozen world are invented, which makes scoring repeatable and says nothing about search quality on the real internet.
-- **Speed was timed on one Mac only**, after the study, and only for how long the model takes to start writing.
+- **Speed was timed on one Mac only**, after the study, and only up to the first written command: how long before the first word, and how long until the command is written. Running the tool and writing the final answer were not timed.
 - **Not measured:** other models, other tools.
 
 <details>
 <summary>✏️ What was edited for the public copies of the plans and results</summary>
 
-The plans and results in `study/` are the working documents. For this release, folder paths on my machines were replaced with paths inside this repository, the private addresses of my training runs were replaced with the Hugging Face location of the same adapters, and twelve phrases about how the blind tests were written were reworded. No hypothesis, measure, margin or number was changed. The blind files are byte-for-byte the files that were tested; the third one's SHA-256 is `e04e6d3fefff42dfde200bc5370d5a9a90cf2b74ce7e83f070a85dc08206610e`, as recorded in `PREREG-3.md` before the runs.
+The plans and results in `study/` are the working documents. For this release, folder paths on my machines were replaced with paths inside this repository, the private addresses of my training runs were replaced with the Hugging Face location of the same adapters, twelve phrases about how the blind tests were written were reworded, and three notes were adjusted for this layout (two now name `RIG.md`, and one says that two earlier studies are not included here). No hypothesis, measure, margin or number was changed. The blind files are byte-for-byte the files that were tested; the third one's SHA-256 is `e04e6d3fefff42dfde200bc5370d5a9a90cf2b74ce7e83f070a85dc08206610e`, as recorded in `PREREG-3.md` before the runs.
 
 </details>
 

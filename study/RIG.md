@@ -58,9 +58,9 @@ The web tools run in replay mode against the fake web (`LLM_WEB_TOOLS_REPLAY`), 
 | train | `$PY train.py data_path=$DATA wandb_name=mini-r32` | the old run (457k trained tokens) cost about $0.35; this set has about 1.57M, so roughly $1.2 plus validation |
 | eval prompts | `$PY eval.py --dry-run [--test-file F]` | free: prompt tokens per arm for the first request |
 | eval | `$PY eval.py --data-path $DATA --model-path <ADAPTER> [--limit N]` | the old eval cost about $0.40; the manual arm sends about 2,800 prompt tokens on every turn, so expect about $1; `--limit 20` first |
-| blind test | `... eval.py --data-path $DATA --model-path ... --test-file blind.jsonl` | as above |
+| blind test | `... eval.py --data-path $DATA --model-path ... --test-file ../blind.jsonl` | as above |
 
-Dry runs and tests never call Tinker and need no key. Everything that costs money prints its estimate or upper bound before spending, and the real numbers come from the pricing file at run time.
+Dry runs and tests never call Tinker and need no key. Generating answers and training print an estimate or an upper bound before spending; `eval.py` reports what a run cost when it finishes. The real numbers come from the pricing file at run time.
 
 `prepare` writes `train.jsonl`, `valid.jsonl`, `test.jsonl` (4,000, 400 and 400 conversations in the old `Sample` format), a `*.tasks.jsonl` sidecar for each (the `Task` rows: request, setup, reference, then), and `manifest.json` (counts, commands run, failures, hashes). `--blind PATH` drops any generated request that shares a run of five words with a request in that file; `--sizes train=400,valid=40,test=40` makes a small set.
 
@@ -109,6 +109,7 @@ $PY prepare.py --output $DATA --repair-answers --budget-usd 1.0      # writes tr
 $PY train.py data_path=$DATA base_train=$DATA/train.r3.jsonl base_valid=$DATA/valid.r3.jsonl \
    extra_train=$DATA/train2.r3.jsonl,$DATA/train3.jsonl extra_valid=$DATA/valid2.r3.jsonl,$DATA/valid3.jsonl dry_run=True   # rows, tokens and price of the combination
 # 5. evaluate: the manual arm twice into different folders, with and without the answer hint
+export TOOLSKIT_MANUAL=full   # the manual arm reads the full manuals; unset, it reads only each tool's top-level help
 $PY eval.py --test-file $DATA/test3.jsonl --arms manual --log-path logs/manual-plain
 $PY eval.py --test-file $DATA/test3.jsonl --arms manual --answer-hint --log-path logs/manual-hint
 $PY eval.py --test-file $DATA/test3.jsonl --model-path <ADAPTER> --adapter-label v3 --arms adapter,manual,native,bare
@@ -153,7 +154,7 @@ What the rig relies on, by name:
 - The continuation marker `[...truncated: N more chars. Continue with --offset M]`. `continue_commands` in `tasks.py` reads that (and itkit's `... cut: N more chars. NEXT: --offset M`) and merges the flags into the previous call, so a conversation that continues a page needs the marker; if the format changes, change that one function. Without a marker the 144 continuation conversations fail loudly and are counted in `manifest.json`.
 - The 404 and 403 recovery rows take the second command from the reader's own error text (`... with: web_search ...`), found by `search_hint` in `tasks.py`.
 
-If the tools change again, run `pytest` (40 s), then `prepare.py --placeholders` (25 s): a changed flag or output shape shows up as `reference_commands_exiting_2` or `rejected_and_redrawn` in the manifest. Regenerate the data after any change to a tool's output.
+If the tools change again, run `pytest` (40 s), then `prepare.py --output /tmp/rig-check --placeholders` (25 s): a changed flag or output shape shows up as `reference_commands_exiting_2` or `rejected_and_redrawn` in the manifest. Regenerate the data after any change to a tool's output.
 
 ## Known limits
 
