@@ -1,0 +1,13 @@
+sequenceDiagram
+    autonumber
+    participant P as 🙋 Request
+    participant M as 🤖 Model
+    participant W as 🧊 Frozen world
+    participant S as 🎯 Scorer
+    P->>M: "third thursday of november 2027"
+    M->>W: dateit nth 3 thursday 2027-11
+    W-->>M: 2027-11-18 (Thursday)
+    M-->>P: "2027-11-18"
+    S->>W: run the reference command too
+    W-->>S: 2027-11-18 (Thursday)
+    Note over W,S: Same output, same exit code:<br/>the first command is right

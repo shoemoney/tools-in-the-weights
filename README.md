@@ -2,6 +2,8 @@
 
 <p align="center"><b>We taught a small open model to use five command-line tools without ever showing it a manual.<br>Then we tested whether that works as well as handing it the manuals. It does.</b></p>
 
+<p align="center">The honest headline is "as good as the manuals", not "better than the manuals".<br><a href="#-results">📊 Results</a> · <a href="#-how-we-tested-it">🔬 How we tested it</a> · <a href="#-do-it-yourself">🚀 Do it yourself</a> · <a href="#-words-you-need-plain-english">📖 Glossary</a></p>
+
 <p align="center">
 <img alt="model: Inkling 2 Mini" src="https://img.shields.io/badge/model-Inkling%202%20Mini-6f42c1">
 <img alt="trained on Tinker" src="https://img.shields.io/badge/trained%20on-Tinker-0a7ea4">
@@ -75,6 +77,12 @@ You do not need a machine learning background to follow this. These are the only
 | 🎓 **Fine-tuning** (training) | Showing a model thousands of examples so its weights shift and it picks up a new skill. |
 | 🧩 **LoRA adapter** | A small add-on file of extra weights produced by fine-tuning. The big model stays untouched; the adapter clips on top. Ours is 1.5 GB against a 19.5 GB model. |
 | 🏋️ **Tinker** | Thinking Machines Lab's paid service that does the fine-tuning on their computers, so you need no graphics card of your own. |
+
+<details>
+<summary>🧪 Seven more words, for the testing sections (blind test, frozen world, arm, baseline, within the noise, seed, pre-registration)</summary>
+
+| Word | What it means here |
+|---|---|
 | 🙈 **Blind test** | A list of requests written by someone who never saw the training examples, kept sealed until the model is finished. It checks that the model learned the tools and did not just memorise our wording. |
 | 🧊 **Frozen world** | A sealed test environment where the date never changes and every web address returns the same made-up page every time. It lets us run the model's commands for real and get the same result on every run. |
 | 🥊 **Arm** | One contestant in the comparison: a model plus a way of prompting it. |
@@ -83,29 +91,16 @@ You do not need a machine learning background to follow this. These are the only
 | 🌱 **Seed** | The starting number for the randomness in training. Train twice with two seeds and you get two slightly different models. |
 | 📝 **Pre-registration** | Writing down what you will measure and what counts as success *before* you see any results, so you cannot move the goalposts afterwards. |
 
+</details>
+
 ## 💡 The idea in one picture
 
-```mermaid
-flowchart TB
-    subgraph usual["📘 The usual way: stock model + manuals"]
-        direction LR
-        A1["Your request<br/>about 10 tokens"] --> A3
-        A2["Five manuals<br/>about 5,200 tokens<br/>sent on every request"] --> A3["Stock model reads<br/>5,201 tokens"]
-        A3 --> A4["Writes a command"]
-    end
-    subgraph ours["🧠 This study: trained model, no manuals"]
-        direction LR
-        B1["Your request<br/>about 10 tokens"] --> B3
-        B2["One short instruction<br/>about 50 tokens"] --> B3["Trained model reads<br/>63 tokens"]
-        B3 --> B4["Writes a command"]
-    end
-    A4 --> C{"Same result?"}
-    B4 --> C
-    classDef stock fill:#a9bdd6,stroke:#5f7391,color:#0b1220
-    classDef trained fill:#3ddc84,stroke:#1f8f55,color:#0b1220
-    class A3 stock
-    class B3 trained
-```
+<p align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/media/diagrams/idea-dark.png">
+<img src="docs/media/diagrams/idea-light.png" width="760" alt="Two ways to give a model tools. The usual way: your request of about 10 tokens plus five manuals of about 5,200 tokens, sent on every request, are read by the stock model, 5,201 tokens in all, before it writes a command. This study: your request plus one short instruction of about 50 tokens are read by the trained model, 63 tokens in all, before it writes a command. Both commands are then checked for the same result.">
+</picture>
+</p>
 
 A person who has used a tool for a year does not open the manual each time. We wanted to know whether a model can get to the same place: learn the tools once, in training, and then work from a prompt with no tool text in it.
 
@@ -152,21 +147,12 @@ To be fair to the stock model, the baseline is whichever stock setup scored best
 
 We do not compare the text of the command with an answer key, because there are many right ways to type the same thing. We **run** what the model wrote, inside the frozen world, and check that it prints what a reference command prints.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant P as 🙋 Request
-    participant M as 🤖 Model
-    participant W as 🧊 Frozen world
-    participant S as 🎯 Scorer
-    P->>M: "third thursday of november 2027"
-    M->>W: dateit nth 3 thursday 2027-11
-    W-->>M: 2027-11-18 (Thursday)
-    M-->>P: "2027-11-18"
-    S->>W: run the reference command too
-    W-->>S: 2027-11-18 (Thursday)
-    Note over W,S: Same output, same exit code:<br/>the first command is right
-```
+<p align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/media/diagrams/scoring-dark.png">
+<img src="docs/media/diagrams/scoring-light.png" width="760" alt="How a command is scored. The request goes to the model, the model writes a command, the frozen world runs it and returns the output, and the model answers. The scorer runs the reference command in the same world; the first command is right when the output and exit code are the same.">
+</picture>
+</p>
 
 So `web_search -n 3 "pen ink"` and `web_search "pen ink" -n 3` both count, and a command with an invented option fails because the tool rejects it.
 
@@ -176,25 +162,12 @@ A model can look brilliant on requests that resemble its training examples. So e
 
 Reading a blind test's failures to improve the training "spends" it, so every round needed a fresh one.
 
-```mermaid
-flowchart TB
-    subgraph s1[" "]
-        direction LR
-        R1["🥇 Round 1<br/>3,996 training conversations<br/>adapter v1"] --> T1["🙈 Blind test 1<br/>120 requests"]
-        T1 --> F1["Found: invents options<br/>on unfamiliar wording"]
-    end
-    subgraph s2[" "]
-        direction LR
-        R2["🥈 Round 2<br/>+2,379 conversations<br/>adapter v2"] --> T2["🙈 Blind test 2<br/>160 requests, new author"]
-        T2 --> F2["Found: sometimes runs a tool<br/>nobody asked for"]
-    end
-    subgraph s3[" "]
-        direction LR
-        R3["🥉 Round 3<br/>+1,796 conversations, half need no tool<br/>adapter v3, trained twice"] --> T3["🙈 Blind test 3<br/>200 requests"]
-    end
-    s1 --> s2
-    s2 --> s3
-```
+<p align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/media/diagrams/rounds-dark.png">
+<img src="docs/media/diagrams/rounds-light.png" width="640" alt="The three rounds. Round 1: 3,996 training conversations, adapter v1, blind test 1 of 120 requests, which found invented options on unfamiliar wording. Round 2: 2,379 more conversations, adapter v2, blind test 2 of 160 requests by a new author, which found a tool sometimes run when nobody asked. Round 3: 1,796 more conversations, half needing no tool, adapter v3 trained twice, blind test 3 of 200 requests.">
+</picture>
+</p>
 
 Each round's plan was written and committed before its results existed: [`PREREG.md`](study/PREREG.md), [`PREREG-2.md`](study/PREREG-2.md), [`PREREG-3.md`](study/PREREG-3.md).
 
@@ -221,7 +194,7 @@ The generator is in [`study/code/`](study/code/) and the finished data is on Hug
 <img src="docs/media/chart-scoreboard.svg" width="560" alt="Bar chart of the third blind test, trained model against stock model with manuals. Right first command: 108 against 102 of 140. No tool call when none was needed: 60 against 48 of 60. Tokens read before the first word: 63 against 5,201.">
 </p>
 
-<p align="center"><sub>The three headline rows of the table below, drawn to scale.</sub></p>
+<p align="center"><sub>The three headline rows of the table below, drawn to scale. On a phone, swipe the table sideways to see every column.</sub></p>
 
 | | 🧠 Trained | 📘 Stock + manuals | 🧰 Stock + functions | 🫥 Stock + nothing |
 |---|---|---|---|---|

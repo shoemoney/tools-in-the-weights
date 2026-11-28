@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph usual["📘 The usual way: stock model + manuals"]
+        direction LR
+        A1["Your request<br/>about 10 tokens"] --> A3
+        A2["Five manuals<br/>about 5,200 tokens<br/>sent on every request"] --> A3["Stock model reads<br/>5,201 tokens"]
+        A3 --> A4["Writes a command"]
+    end
+    subgraph ours["🧠 This study: trained model, no manuals"]
+        direction LR
+        B1["Your request<br/>about 10 tokens"] --> B3
+        B2["One short instruction<br/>about 50 tokens"] --> B3["Trained model reads<br/>63 tokens"]
+        B3 --> B4["Writes a command"]
+    end
+    A4 --> C{"Same result?"}
+    B4 --> C
+    classDef stock fill:#a9bdd6,stroke:#5f7391,color:#0b1220
+    classDef trained fill:#3ddc84,stroke:#1f8f55,color:#0b1220
+    class A3 stock
+    class B3 trained

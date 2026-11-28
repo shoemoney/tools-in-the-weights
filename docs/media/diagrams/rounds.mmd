@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph s1[" "]
+        direction LR
+        R1["🥇 Round 1<br/>3,996 training conversations<br/>adapter v1"] --> T1["🙈 Blind test 1<br/>120 requests"]
+        T1 --> F1["Found: invents options<br/>on unfamiliar wording"]
+    end
+    subgraph s2[" "]
+        direction LR
+        R2["🥈 Round 2<br/>+2,379 conversations<br/>adapter v2"] --> T2["🙈 Blind test 2<br/>160 requests, new author"]
+        T2 --> F2["Found: sometimes runs a tool<br/>nobody asked for"]
+    end
+    subgraph s3[" "]
+        direction LR
+        R3["🥉 Round 3<br/>+1,796 conversations, half need no tool<br/>adapter v3, trained twice"] --> T3["🙈 Blind test 3<br/>200 requests"]
+    end
+    s1 --> s2
+    s2 --> s3
