@@ -1,0 +1,454 @@
+{
+ "turn_s": {
+  "adapter": {
+   "n": 24,
+   "median": 2.4077446935116313,
+   "min": 2.2004979570047,
+   "max": 12.302042889001314
+  },
+  "manual": {
+   "n": 24,
+   "median": 2.304124698508531,
+   "min": 2.2291329670115374,
+   "max": 5.276666377962101
+  }
+ },
+ "generated": {
+  "adapter": 39.0,
+  "manual": 76.0
+ },
+ "runs": [
+  {
+   "id": "d002",
+   "arm": "adapter",
+   "rep": 0,
+   "turn_s": 2.3689894520211965,
+   "prompt_tokens": 56,
+   "generated": 33,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit now --tz Tokyo\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d002",
+   "arm": "manual",
+   "rep": 0,
+   "turn_s": 3.3180872380035,
+   "prompt_tokens": 5194,
+   "generated": 55,
+   "text": "essage|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit now --tz Tokyo\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d003",
+   "arm": "adapter",
+   "rep": 0,
+   "turn_s": 2.446499935002066,
+   "prompt_tokens": 61,
+   "generated": 43,
+   "text": "h<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending --json -n 1 --urls-only tech space\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d003",
+   "arm": "manual",
+   "rep": 0,
+   "turn_s": 3.916192867967766,
+   "prompt_tokens": 5199,
+   "generated": 89,
+   "text": "e_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending -n 1 --json tech space\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d004",
+   "arm": "adapter",
+   "rep": 0,
+   "turn_s": 2.3055513029685244,
+   "prompt_tokens": 57,
+   "generated": 40,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit nth 3 thursday 2027-11\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d004",
+   "arm": "manual",
+   "rep": 0,
+   "turn_s": 5.053370576992165,
+   "prompt_tokens": 5195,
+   "generated": 92,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit nth 3 thursday 2027-11\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d005",
+   "arm": "adapter",
+   "rep": 0,
+   "turn_s": 8.407875050965231,
+   "prompt_tokens": 63,
+   "generated": 43,
+   "text": "<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"web_search -n 3 \\\"fountain pen ink for sketching\\\"\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d005",
+   "arm": "manual",
+   "rep": 0,
+   "turn_s": 2.4677846300182864,
+   "prompt_tokens": 5201,
+   "generated": 71,
+   "text": "<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"web_search -n 3 \\\"fountain pen ink for sketching\\\"\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d006",
+   "arm": "adapter",
+   "rep": 0,
+   "turn_s": 3.371993260050658,
+   "prompt_tokens": 56,
+   "generated": 32,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit find passport\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d006",
+   "arm": "manual",
+   "rep": 0,
+   "turn_s": 4.37541311600944,
+   "prompt_tokens": 5194,
+   "generated": 58,
+   "text": "_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit find passport\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d007",
+   "arm": "adapter",
+   "rep": 0,
+   "turn_s": 2.5580537840141915,
+   "prompt_tokens": 67,
+   "generated": 46,
+   "text": "ontent_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending -n 3 --hours 48 --json \\\"solar power\\\"\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d007",
+   "arm": "manual",
+   "rep": 0,
+   "turn_s": 3.6238113139988855,
+   "prompt_tokens": 5205,
+   "generated": 96,
+   "text": "ontent_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending -n 3 --hours 48 --json \\\"solar power\\\"\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d009",
+   "arm": "adapter",
+   "rep": 0,
+   "turn_s": 2.310738197003957,
+   "prompt_tokens": 68,
+   "generated": 50,
+   "text": "voke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit convert \\\"2026-12-05 09:30\\\" --from London --to Chicago\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d009",
+   "arm": "manual",
+   "rep": 0,
+   "turn_s": 3.347663173044566,
+   "prompt_tokens": 5206,
+   "generated": 133,
+   "text": "on|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit convert '2026-12-05 9:30' --from Europe/London --to America/Chicago\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d010",
+   "arm": "adapter",
+   "rep": 0,
+   "turn_s": 2.73619480303023,
+   "prompt_tokens": 55,
+   "generated": 31,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit find tea\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d010",
+   "arm": "manual",
+   "rep": 0,
+   "turn_s": 2.3105373380240053,
+   "prompt_tokens": 5193,
+   "generated": 49,
+   "text": "<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit find tea\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d011",
+   "arm": "adapter",
+   "rep": 0,
+   "turn_s": 2.3160739190061577,
+   "prompt_tokens": 59,
+   "generated": 38,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit zones +05:30 -n 3\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d011",
+   "arm": "manual",
+   "rep": 0,
+   "turn_s": 2.4433668929850683,
+   "prompt_tokens": 5197,
+   "generated": 68,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit zones +05:30 --limit 3\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d013",
+   "arm": "adapter",
+   "rep": 0,
+   "turn_s": 2.322832970006857,
+   "prompt_tokens": 56,
+   "generated": 37,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending cricket -n 50\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d013",
+   "arm": "manual",
+   "rep": 0,
+   "turn_s": 3.301177262037527,
+   "prompt_tokens": 5194,
+   "generated": 74,
+   "text": "><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending -n 50 cricket\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d015",
+   "arm": "adapter",
+   "rep": 0,
+   "turn_s": 2.2927673349622637,
+   "prompt_tokens": 61,
+   "generated": 32,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"web_search -h\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d015",
+   "arm": "manual",
+   "rep": 0,
+   "turn_s": 2.2977120589930564,
+   "prompt_tokens": 5199,
+   "generated": 138,
+   "text": "nd_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"web_search --help\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d016",
+   "arm": "adapter",
+   "rep": 0,
+   "turn_s": 2.2811814690358005,
+   "prompt_tokens": 64,
+   "generated": 47,
+   "text": "|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit update 2 --subject \\\"Lena Okafor\\\" --tag \\\"\\\"\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d016",
+   "arm": "manual",
+   "rep": 0,
+   "turn_s": 2.2587835760205053,
+   "prompt_tokens": 5202,
+   "generated": 44,
+   "text": "y.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit show 2\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d002",
+   "arm": "adapter",
+   "rep": 1,
+   "turn_s": 2.2004979570047,
+   "prompt_tokens": 56,
+   "generated": 33,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit now --tz Tokyo\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d002",
+   "arm": "manual",
+   "rep": 1,
+   "turn_s": 2.236452855053358,
+   "prompt_tokens": 5194,
+   "generated": 52,
+   "text": "essage|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit now --tz Tokyo\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d003",
+   "arm": "adapter",
+   "rep": 1,
+   "turn_s": 3.243308038043324,
+   "prompt_tokens": 61,
+   "generated": 43,
+   "text": "|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending --json -n 1 --markdown -t tech space\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d003",
+   "arm": "manual",
+   "rep": 1,
+   "turn_s": 2.2625822300324216,
+   "prompt_tokens": 5199,
+   "generated": 78,
+   "text": "e_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending -n 1 --json tech space\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d004",
+   "arm": "adapter",
+   "rep": 1,
+   "turn_s": 2.2568514719605446,
+   "prompt_tokens": 57,
+   "generated": 40,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit nth 3 thursday 2027-11\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d004",
+   "arm": "manual",
+   "rep": 1,
+   "turn_s": 2.265860673971474,
+   "prompt_tokens": 5195,
+   "generated": 77,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit nth 3 thursday 2027-11\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d005",
+   "arm": "adapter",
+   "rep": 1,
+   "turn_s": 4.2565918819746,
+   "prompt_tokens": 63,
+   "generated": 43,
+   "text": "|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"web_search --n 3 \\\"fountain pen ink for sketching\\\"\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d005",
+   "arm": "manual",
+   "rep": 1,
+   "turn_s": 2.2465866759885103,
+   "prompt_tokens": 5201,
+   "generated": 84,
+   "text": "voke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"web_search -n 3 --urls-only \\\"fountain pen ink for sketching\\\"\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d006",
+   "arm": "adapter",
+   "rep": 1,
+   "turn_s": 3.260766386985779,
+   "prompt_tokens": 56,
+   "generated": 32,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit find passport\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d006",
+   "arm": "manual",
+   "rep": 1,
+   "turn_s": 2.2537271770415828,
+   "prompt_tokens": 5194,
+   "generated": 61,
+   "text": "_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit find passport\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d007",
+   "arm": "adapter",
+   "rep": 1,
+   "turn_s": 3.2332327690091915,
+   "prompt_tokens": 67,
+   "generated": 46,
+   "text": "ontent_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending --json -n 3 --hours 48 \\\"solar power\\\"\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d007",
+   "arm": "manual",
+   "rep": 1,
+   "turn_s": 2.28420577198267,
+   "prompt_tokens": 5205,
+   "generated": 110,
+   "text": "ontent_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending -n 3 --hours 48 --json \\\"solar power\\\"\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d009",
+   "arm": "adapter",
+   "rep": 1,
+   "turn_s": 3.3001314449938945,
+   "prompt_tokens": 68,
+   "generated": 50,
+   "text": "voke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit convert \\\"2026-12-05 09:30\\\" --to Chicago --from London\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d009",
+   "arm": "manual",
+   "rep": 1,
+   "turn_s": 5.276666377962101,
+   "prompt_tokens": 5206,
+   "generated": 163,
+   "text": "n|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit convert '2026-12-05 09:30' --from Europe/London --to America/Chicago\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d010",
+   "arm": "adapter",
+   "rep": 1,
+   "turn_s": 2.3163544129929505,
+   "prompt_tokens": 55,
+   "generated": 31,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit find tea\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d010",
+   "arm": "manual",
+   "rep": 1,
+   "turn_s": 2.2291329670115374,
+   "prompt_tokens": 5193,
+   "generated": 49,
+   "text": "<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit find tea\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d011",
+   "arm": "adapter",
+   "rep": 1,
+   "turn_s": 2.351002720010001,
+   "prompt_tokens": 59,
+   "generated": 38,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit zones +05:30 --limit 3\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d011",
+   "arm": "manual",
+   "rep": 1,
+   "turn_s": 2.2590782279730774,
+   "prompt_tokens": 5197,
+   "generated": 70,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit zones +05:30 --limit 3\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d013",
+   "arm": "adapter",
+   "rep": 1,
+   "turn_s": 12.302042889001314,
+   "prompt_tokens": 56,
+   "generated": 37,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending -n 50 cricket\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d013",
+   "arm": "manual",
+   "rep": 1,
+   "turn_s": 3.31263174401829,
+   "prompt_tokens": 5194,
+   "generated": 79,
+   "text": "><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending -n 50 cricket\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d015",
+   "arm": "adapter",
+   "rep": 1,
+   "turn_s": 2.2747983069857582,
+   "prompt_tokens": 61,
+   "generated": 32,
+   "text": "<|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"web_search -h\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d015",
+   "arm": "manual",
+   "rep": 1,
+   "turn_s": 2.276055753987748,
+   "prompt_tokens": 5199,
+   "generated": 110,
+   "text": ".<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"web_search -h\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d016",
+   "arm": "adapter",
+   "rep": 1,
+   "turn_s": 3.2713723439956084,
+   "prompt_tokens": 64,
+   "generated": 47,
+   "text": "h<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit update 2 --about \\\"Lena Okafor\\\" --tag \\\"\\\"\"}}<|end_message|><|content_model_end_sampling|>"
+  },
+  {
+   "id": "d016",
+   "arm": "manual",
+   "rep": 1,
+   "turn_s": 2.255998859007377,
+   "prompt_tokens": 5202,
+   "generated": 75,
+   "text": "\".<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit show 2\"}}<|end_message|><|content_model_end_sampling|>"
+  }
+ ]
+}

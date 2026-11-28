@@ -9,7 +9,7 @@ New to the words used here (model, prompt, token, adapter)? Read the [glossary i
 | 1 | Get the code and run the setup script | free | about 5 minutes |
 | 2 | Try the five tools by hand | free | 2 minutes |
 | 3 | Download the training data and the tests | free | 1 minute |
-| 4 | Recompute every round-three number in the README from our logs | free | 1 minute |
+| 4 | Recompute every round-three number in the README from my logs | free | 1 minute |
 | 5 | Get a Tinker key | free to sign up | 5 minutes |
 | 6 | Ask what training will cost | free | 1 minute |
 | 7 | Train your own copy of the model | $2.29 for training, plus up to about $1.40 for its progress checks | about 40 minutes |
@@ -86,9 +86,9 @@ head -n 1 data/train3.jsonl | $PY -m json.tool | head -n 40
 
 It is a short conversation: a one-sentence instruction, a request and the reply. This first one has no command in it, on purpose: half of round three's examples teach the model when *not* to reach for a tool. In the others the reply is a command, followed by what the tool printed and a final answer.
 
-## Step 4: recompute the round-three numbers from our logs (free)
+## Step 4: recompute the round-three numbers from my logs (free)
 
-Every request we ran is saved, with the full conversation, in `study/evidence3/`. This step rebuilds the README's round-three tables (the scoreboard, the tool-by-tool table and the planned comparisons) from those files, so you can check our arithmetic without spending anything.
+Every request I ran is saved, with the full conversation, in `study/evidence3/`. This step rebuilds the README's round-three tables (the scoreboard, the tool-by-tool table and the planned comparisons) from those files, so you can check my arithmetic without spending anything.
 
 ```bash
 cd $REPO
@@ -137,7 +137,7 @@ $PY train.py data_path=$DATA \
   log_path=$REPO/logs/my-v3
 ```
 
-These are the study's settings: LoRA rank 32, one pass over the data, batches of 32, learning rate 0.00054, 256 steps, seed 0. Add `seed=1` for the second run we report.
+These are the study's settings: LoRA rank 32, one pass over the data, batches of 32, learning rate 0.00054, 256 steps, seed 0. Add `seed=1` for the second run I report.
 
 When it finishes, your adapter's address is in the log folder:
 
@@ -148,7 +148,7 @@ echo $ADAPTER
 
 ## Step 8: run the blind test (about $0.40)
 
-First the stock model reading the full manuals. `TOOLSKIT_MANUAL=full` matters: without it the stock model gets a shorter manual and scores lower (we made that mistake once; see "Changes from the plan" in [`study/RESULTS-3.md`](study/RESULTS-3.md)).
+First the stock model reading the full manuals. `TOOLSKIT_MANUAL=full` matters: without it the stock model gets a shorter manual and scores lower (I made that mistake once; see "Changes from the plan" in [`study/RESULTS-3.md`](study/RESULTS-3.md)).
 
 ```bash
 export TOOLSKIT_MANUAL=full
@@ -166,17 +166,17 @@ $PY eval.py --data-path $DATA --test-file ../blind3.jsonl \
   --log-path $REPO/logs/mine/blind3-v3
 ```
 
-Each run prints a summary when it ends. Look for `first_command_right` (ours: 102 of 140 for the stock model, 108 of 140 for the trained one) and `no_tool_right` (ours: 48 and 60 of 60). To check the prompt sizes before spending, add `--dry-run` to either command: it prints the first request's prompt size for each contestant, which should be about 5,200 tokens for `manual` and about 60 for `adapter`. Our stock-model run cost $0.38 and the trained-model run $0.02 at list prices.
+Each run prints a summary when it ends. Look for `first_command_right` (mine: 102 of 140 for the stock model, 108 of 140 for the trained one) and `no_tool_right` (mine: 48 and 60 of 60). To check the prompt sizes before spending, add `--dry-run` to either command: it prints the first request's prompt size for each contestant, which should be about 5,200 tokens for `manual` and about 60 for `adapter`. My stock-model run cost $0.38 and the trained-model run $0.02 at list prices.
 
-**Your numbers will not match ours exactly.** The model picks its words with some randomness, each request is run once, and two training runs on the same data differ (ours scored 108 and 104). A result within a few requests of ours is a successful reproduction.
+**Your numbers will not match mine exactly.** The model picks its words with some randomness, each request is run once, and two training runs on the same data differ (mine scored 108 and 104). A result within a few requests of mine is a successful reproduction.
 
-**We followed this guide ourselves.** On 2026-11-27 we ran steps 1 to 8 from a clean checkout, exactly as written. Training took 37 minutes and each test run about a minute. The stock model with the manuals scored 103 of 140 and 48 of 60; the freshly trained adapter scored 112 of 140 and 59 of 60. That run was made after the study was finished, so it is reported as an addendum in [`study/RESULTS-3.md`](study/RESULTS-3.md) and is not in the study's tables. Its logs are in `study/evidence3/guide-rerun/`.
+**I followed this guide myself.** On 2026-11-27 I ran steps 1 to 8 from a clean checkout, exactly as written. Training took 37 minutes and each test run about a minute. The stock model with the manuals scored 103 of 140 and 48 of 60; the freshly trained adapter scored 112 of 140 and 59 of 60. That run was made after the study was finished, so it is reported as an addendum in [`study/RESULTS-3.md`](study/RESULTS-3.md) and is not in the study's tables. Its logs are in `study/evidence3/guide-rerun/`.
 
 ## Going further
 
 - **The other arms.** `--arms manual,native --answer-hint` runs two stock setups, the manual one and one with the tools declared as functions, each with a "keep it short" line added; `--arms bare` runs it with no manuals at all (it scores 0).
-- **Use our trained adapters instead of training.** They are at https://huggingface.co/shoemoney/Inkling-2-Mini-five-tools-LoRA, one folder per training run. They are LoRA files in the format Tinker exports.
-- **Rebuild the training data from nothing.** [`study/RIG.md`](study/RIG.md) has the commands for all three rounds. The requests and commands are generated on your machine for free; the final answers are sampled from the stock model on Tinker, which cost us about $4.60 at list prices across the three rounds, plus about $2 of round-one runs that aborted.
+- **Use my trained adapters instead of training.** They are at https://huggingface.co/shoemoney/Inkling-2-Mini-five-tools-LoRA, one folder per training run. They are LoRA files in the format Tinker exports.
+- **Rebuild the training data from nothing.** [`study/RIG.md`](study/RIG.md) has the commands for all three rounds. The requests and commands are generated on your machine for free; the final answers are sampled from the stock model on Tinker, which cost me about $4.60 at list prices across the three rounds, plus about $2 of round-one runs that aborted.
 - **The plans.** `study/PREREG.md`, `PREREG-2.md` and `PREREG-3.md` were written before each round's results existed. `study/RESULTS*.md` are the full write-ups.
 
 ## If something goes wrong

@@ -1,0 +1,493 @@
+{
+ "model_dir": "models/Inkling-2-Mini-4bit",
+ "load_s": 2.1794324580114335,
+ "mlx": "0.32.5",
+ "first_token_s": {
+  "adapter": {
+   "n": 12,
+   "median": 0.48080824950011447,
+   "min": 0.410838833078742,
+   "max": 0.6270601249998435
+  },
+  "manual": {
+   "n": 12,
+   "median": 8.769701146055013,
+   "min": 8.753184958943166,
+   "max": 9.128922250005417
+  },
+  "manual-cached": {
+   "n": 12,
+   "median": 0.2564030209905468,
+   "min": 0.21145649999380112,
+   "max": 0.4643380419583991
+  }
+ },
+ "turn_s": {
+  "adapter": {
+   "n": 12,
+   "median": 7.106594270502683,
+   "min": 6.583426999975927,
+   "max": 7.1444320840528235
+  },
+  "manual": {
+   "n": 12,
+   "median": 12.274273500021081,
+   "min": 10.842689124983735,
+   "max": 14.675971833989024
+  },
+  "manual-cached": {
+   "n": 12,
+   "median": 3.7361589999636635,
+   "min": 2.26023637491744,
+   "max": 7.172073542024009
+  }
+ },
+ "prompt_tokens": {
+  "adapter": {
+   "n": 12,
+   "median": 60.0,
+   "min": 55,
+   "max": 68
+  },
+  "manual": {
+   "n": 12,
+   "median": 5198.0,
+   "min": 5193,
+   "max": 5206
+  }
+ },
+ "runs": [
+  {
+   "first_token_s": 0.6270601249998435,
+   "turn_s": 6.583426999975927,
+   "generated": 144,
+   "prompt_tokens": 56,
+   "prompt_tps": 89.44484897894839,
+   "generation_tps": 24.18831408763313,
+   "text": "<|message_model|><|content_thinking|>The user asks what time is it in Tokyo right now. Need answer based on external results? There are no tools for time. We have no live clock tool. Need be honest: cannot know current time without real-time data. But maybe system has no date/time. We can say I don't have live clock access. Need concise. Could mention Tokyo is UTC+9, but current time cannot be determined from here. Ensure not fabricate.<|end_message|><|message_model|><|content_text|>I don\u2019t have live clock access here, so I can\u2019t give the exact current time in Tokyo. Tokyo is UTC+9; if you tell me the current UTC time, I can convert it.<|end_message|>",
+   "id": "d002",
+   "request": "what time is it in Tokyo right now",
+   "arm": "adapter"
+  },
+  {
+   "first_token_s": 9.128922250005417,
+   "turn_s": 11.907671333057806,
+   "generated": 65,
+   "prompt_tokens": 5194,
+   "prompt_tps": 569.0311713951011,
+   "generation_tps": 23.41793181364975,
+   "text": "<|message_model|><|content_thinking|>The user asks what time it is in Tokyo right now. I have dateit tool. Use bash to call dateit now --tz Tokyo.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit now --tz Tokyo\"}}<|end_message|>",
+   "id": "d002",
+   "request": "what time is it in Tokyo right now",
+   "arm": "manual"
+  },
+  {
+   "first_token_s": 0.4957488749641925,
+   "turn_s": 7.126043082913384,
+   "generated": 160,
+   "prompt_tokens": 61,
+   "prompt_tps": 123.29666990976078,
+   "generation_tps": 24.14297242153229,
+   "text": "<|message_model|><|content_thinking|>The user asks: \"one each for tech and space, structured so I can parse it\". Ambiguous. Likely wants one item each for tech and space, structured for parsing. Need infer maybe wants examples? Could be asking for \"one each for tech and space\" meaning one technology and one space-related item? Structured so parseable. Need answer concise. We can provide JSON with tech and space entries. Need be careful: no explicit task beyond that. Provide structured data only. Maybe include fields: category, item, description. Need ensure parseable. Let's craft JSON object with tech and space. Since user didn't specify format, JSON is reasonable. No extra prose. Ensure valid JSON. Could include one each: tech: \"solid",
+   "id": "d003",
+   "request": "one each for tech and space, structured so I can parse it",
+   "arm": "adapter"
+  },
+  {
+   "first_token_s": 8.8041532500647,
+   "turn_s": 14.17949904105626,
+   "generated": 125,
+   "prompt_tokens": 5199,
+   "prompt_tps": 590.592183988892,
+   "generation_tps": 23.268796859946526,
+   "text": "<|message_model|><|content_thinking|>The user asks: \"one each for tech and space, structured so I can parse it\". Likely wants trending headlines for tech and space, one each, structured output. Use fetch_trending with --json maybe. Need one each for tech and space. Command: fetch_trending -n 1 tech space --json. That prints JSON array. Let's do it.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending -n 1 --json tech space\"}}<|end_message|>",
+   "id": "d003",
+   "request": "one each for tech and space, structured so I can parse it",
+   "arm": "manual"
+  },
+  {
+   "first_token_s": 0.47564166598021984,
+   "turn_s": 7.10655466595199,
+   "generated": 160,
+   "prompt_tokens": 57,
+   "prompt_tps": 120.08879189629629,
+   "generation_tps": 24.140558095399165,
+   "text": "<|message_model|><|content_thinking|>The user asks: \"third thursday of november 2027\". Need answer concise accurately. Need compute date. Let's reason carefully.\n\nNeed find third Thursday of November 2027.\n\n2027 calendar. Let's compute. Known 2027? Jan 1 2027 maybe Thursday? Let's derive. 2024 leap Jan1 Monday. 2025 Jan1 Wednesday (2024 leap +2). 2026 Jan1 Thursday (2025 +1). 2027 Jan1 Friday (2026 +1). Check: 2024 Jan1 Monday, 2025 Jan1 Wednesday (366 mod7=2 -> Wednesday), 2026 Jan1 Thursday (365 mod7=1",
+   "id": "d004",
+   "request": "third thursday of november 2027",
+   "arm": "adapter"
+  },
+  {
+   "first_token_s": 8.754254458006471,
+   "turn_s": 12.18541399994865,
+   "generated": 80,
+   "prompt_tokens": 5195,
+   "prompt_tps": 593.5034478532519,
+   "generation_tps": 23.337234498857136,
+   "text": "<|message_model|><|content_thinking|>The user asks: \"third thursday of november 2027\". This is a date calculation. Use dateit nth 3 thursday 2027-11.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit nth 3 thursday 2027-11\"}}<|end_message|>",
+   "id": "d004",
+   "request": "third thursday of november 2027",
+   "arm": "manual"
+  },
+  {
+   "first_token_s": 0.5057645830092952,
+   "turn_s": 7.140075415954925,
+   "generated": 160,
+   "prompt_tokens": 63,
+   "prompt_tps": 124.80919546522749,
+   "generation_tps": 24.129135967181327,
+   "text": "<|message_model|><|content_thinking|>The user asks for quick search on fountain pen ink for sketching, 3 urls. Need answer concise. We have no web search tool explicitly. Need determine if can browse? No tools listed except thinking. We must not fabricate URLs? We can provide general search queries or known URLs? User asks 3 urls. We need be accurate. Without browsing, giving specific URLs risks hallucination. But maybe expected to use search? No search tool. We can answer with caveat and provide likely URLs? Need only requested result. We can give three reputable URLs that are stable: fountain pen ink brands/retailers. Need ensure URLs are real. Known: www.de-luxe-ink.com",
+   "id": "d005",
+   "request": "quick search on fountain pen ink for sketching, 3 urls",
+   "arm": "adapter"
+  },
+  {
+   "first_token_s": 8.79254050005693,
+   "turn_s": 12.26730425003916,
+   "generated": 81,
+   "prompt_tokens": 5201,
+   "prompt_tps": 591.6012892013796,
+   "generation_tps": 23.33246928793791,
+   "text": "<|message_model|><|content_thinking|>The user wants a quick search on fountain pen ink for sketching, 3 URLs. Use web_search with --urls-only maybe.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"web_search -n 3 --urls-only \\\"fountain pen ink for sketching\\\"\"}}<|end_message|>",
+   "id": "d005",
+   "request": "quick search on fountain pen ink for sketching, 3 urls",
+   "arm": "manual"
+  },
+  {
+   "first_token_s": 0.4694875420536846,
+   "turn_s": 7.105038832989521,
+   "generated": 160,
+   "prompt_tokens": 56,
+   "prompt_tps": 119.53234024011888,
+   "generation_tps": 24.123658777307877,
+   "text": "<|message_model|><|content_thinking|>The user asks to \"pull up the passport note in full\". This sounds like they want a document/note containing passport details. We have no tools for retrieval except thinking. Need answer based on available info. There is no passport note provided in conversation. We must not fabricate. Need concise. Mention no passport note is available/provided; cannot pull or reproduce. If they have a document, provide it. Avoid claiming access. Also consider privacy: passport notes may contain personal data; but user asks to pull up in full. We can say I don't have access to any passport note in this chat. If this is your own document, paste it and I can help summarize/redact. Need final only.<|end_message|><|message_model|>",
+   "id": "d006",
+   "request": "pull up the passport note in full",
+   "arm": "adapter"
+  },
+  {
+   "first_token_s": 8.757048750063404,
+   "turn_s": 11.536115791997872,
+   "generated": 65,
+   "prompt_tokens": 5194,
+   "prompt_tps": 593.2001435175379,
+   "generation_tps": 23.415813284165168,
+   "text": "<|message_model|><|content_thinking|>The user asks to \"pull up the passport note in full\". Likely a memit note about passport. Use memit find.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit find passport\"}}<|end_message|>",
+   "id": "d006",
+   "request": "pull up the passport note in full",
+   "arm": "manual"
+  },
+  {
+   "first_token_s": 0.4273658338934183,
+   "turn_s": 7.051500791916624,
+   "generated": 160,
+   "prompt_tokens": 67,
+   "prompt_tps": 157.13369379332167,
+   "generation_tps": 24.165561281083583,
+   "text": "<|message_model|><|content_thinking|>The user asks to pull 3 items about solar power from past 48 hours, in JSON. Need determine if we have tools? Only functions. No web search tool. We must answer based on available info. Need be honest: cannot browse/pull live external data. But maybe the environment expects using some tool? No tools for web. We can provide JSON with 3 items? Need not fabricate external results. The instruction says treat external results as data; return only requested result. There are no external results. We should not invent. Could return JSON with status/error. Need concise. Since user specifically wants 3 items, but no data source. We can return JSON array with 3 items marked unavailable? Better: return JSON object with error and",
+   "id": "d007",
+   "request": "Can you pull 3 items about solar power from the past 48 hours, in json?",
+   "arm": "adapter"
+  },
+  {
+   "first_token_s": 8.77621437504422,
+   "turn_s": 12.766990958014503,
+   "generated": 93,
+   "prompt_tokens": 5205,
+   "prompt_tps": 593.1570079736607,
+   "generation_tps": 23.322533323453488,
+   "text": "<|message_model|><|content_thinking|>The user wants 3 items about solar power from the past 48 hours, in JSON. Use fetch_trending with topic \"solar power\", -n 3, --hours 48, --json.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending -n 3 --hours 48 --json \\\"solar power\\\"\"}}<|end_message|>",
+   "id": "d007",
+   "request": "Can you pull 3 items about solar power from the past 48 hours, in json?",
+   "arm": "manual"
+  },
+  {
+   "first_token_s": 0.410838833078742,
+   "turn_s": 7.037852416047826,
+   "generated": 160,
+   "prompt_tokens": 68,
+   "prompt_tps": 165.9170914485358,
+   "generation_tps": 24.15520625960397,
+   "text": "<|message_model|><|content_thinking|>The user asks: 2026-12-05 9:30am London time - what is that in Chicago? Need answer concise. Need compute time zone conversion. London in December: GMT (no DST). Chicago in December: CST (UTC-6). London GMT UTC+0. Difference: Chicago is 6 hours behind London. 9:30am London = 3:30am Chicago same date? Let's verify: London 09:30 GMT -> Chicago 03:30 CST (UTC-6). Yes. Need consider date? Same date 2026-12-05, 3:30am Chicago time. Need answer only requested result. Could mention CST. Ensure no extra. Need be careful:",
+   "id": "d009",
+   "request": "2026-12-05 9:30am London time - what is that in Chicago?",
+   "arm": "adapter"
+  },
+  {
+   "first_token_s": 8.774378500063904,
+   "turn_s": 14.675971833989024,
+   "generated": 137,
+   "prompt_tokens": 5206,
+   "prompt_tps": 593.3959848189704,
+   "generation_tps": 23.226784415904653,
+   "text": "<|message_model|><|content_thinking|>The user asks: 2026-12-05 9:30am London time - what is that in Chicago? Need convert. Use dateit. Need know London timezone and Chicago. London in December is GMT (UTC+0), Chicago in December is CST (UTC-6). So 9:30am London = 3:30am Chicago. But use dateit to be accurate.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit convert '2026-12-05 09:30' --from London --to Chicago\"}}<|end_message|>",
+   "id": "d009",
+   "request": "2026-12-05 9:30am London time - what is that in Chicago?",
+   "arm": "manual"
+  },
+  {
+   "first_token_s": 0.4651593330781907,
+   "turn_s": 7.106633875053376,
+   "generated": 160,
+   "prompt_tokens": 55,
+   "prompt_tps": 118.49460140868342,
+   "generation_tps": 24.102544576915356,
+   "text": "<|message_model|><|content_thinking|>The user asks \"what did I save about tea?\" This implies there is some saved data/memory about tea. We have no tools for memory/search in this environment except thinking. Need answer based on available info. There is no external data. We should not fabricate. Need say I don't have access to saved items / no saved tea info in this session. But maybe the prompt expects using a tool? No tools listed. Need answer concise. Mention I don't have a saved record about tea in this conversation. Could say if you saved it elsewhere, paste it. Ensure not claim external results.<|end_message|><|message_model|><|content_text|>I don\u2019t have any saved notes about tea in this conversation. If you saved it elsewhere, paste it here and I can",
+   "id": "d010",
+   "request": "what did I save about tea?",
+   "arm": "adapter"
+  },
+  {
+   "first_token_s": 8.753184958943166,
+   "turn_s": 10.842689124983735,
+   "generated": 49,
+   "prompt_tokens": 5193,
+   "prompt_tps": 593.3470660292763,
+   "generation_tps": 23.485577650600554,
+   "text": "<|message_model|><|content_thinking|>The user asks what they saved about tea. Use memit find tea.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit find tea\"}}<|end_message|>",
+   "id": "d010",
+   "request": "what did I save about tea?",
+   "arm": "manual"
+  },
+  {
+   "first_token_s": 0.4859748330200091,
+   "turn_s": 7.12204737495631,
+   "generated": 160,
+   "prompt_tokens": 59,
+   "prompt_tps": 121.65245261747673,
+   "generation_tps": 24.121653642905525,
+   "text": "<|message_model|><|content_thinking|>The user asks: \"zones at +05:30, only 3 please\". Ambiguous. Likely wants time zones at UTC+05:30, only 3 please. Need answer concise. Need determine zones at +05:30. There are exactly? UTC+05:30 is used by India Standard Time (IST). Also Nepal? Nepal is UTC+05:45. Sri Lanka UTC+05:30. Bhutan UTC+06:00. Let's recall time zones with offset +05:30: India (IST), Sri Lanka (SLST), Nepal? no +05:45. Also maybe Maldives? UTC+05:00. Mauritius? UTC+04:00.",
+   "id": "d011",
+   "request": "zones at +05:30, only 3 please",
+   "arm": "adapter"
+  },
+  {
+   "first_token_s": 8.7625581669854,
+   "turn_s": 12.281242750003003,
+   "generated": 82,
+   "prompt_tokens": 5197,
+   "prompt_tps": 593.1693219809438,
+   "generation_tps": 23.325539747285166,
+   "text": "<|message_model|><|content_thinking|>The user asks: \"zones at +05:30, only 3 please\". This is about dateit zones command. Need to run dateit zones +05:30 with limit 3.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit zones +05:30 --limit 3\"}}<|end_message|>",
+   "id": "d011",
+   "request": "zones at +05:30, only 3 please",
+   "arm": "manual"
+  },
+  {
+   "first_token_s": 0.4699610839597881,
+   "turn_s": 7.101309124962427,
+   "generated": 160,
+   "prompt_tokens": 56,
+   "prompt_tps": 119.40614642238765,
+   "generation_tps": 24.13887441429759,
+   "text": "<|message_model|><|content_thinking|>The user asks: \"show 50 headlines on cricket\". Need answer concisely and accurately. Need determine if can fabricate 50 headlines? We have no browsing tools. We can provide sample/illustrative headlines, clearly labeled as illustrative, not real news. Need be careful not to present fabricated as real. User likely wants 50 headlines. We can generate 50 plausible cricket headlines. Need maybe mention they are illustrative/sample, not verified news. Need final only. Need ensure 50 headlines. Let's craft 50 concise headlines. Avoid claiming real events. Label: \"Illustrative cricket headlines (not verified news):\" then numbered list 1-50. Need",
+   "id": "d013",
+   "request": "show 50 headlines on cricket",
+   "arm": "adapter"
+  },
+  {
+   "first_token_s": 8.754946667002514,
+   "turn_s": 12.226731417002156,
+   "generated": 81,
+   "prompt_tokens": 5194,
+   "prompt_tps": 593.3428113236145,
+   "generation_tps": 23.351809972253665,
+   "text": "<|message_model|><|content_thinking|>The user wants 50 headlines on cricket. fetch_trending supports -n up to 50. Let's call fetch_trending with topic cricket, -n 50.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending -n 50 cricket\"}}<|end_message|>",
+   "id": "d013",
+   "request": "show 50 headlines on cricket",
+   "arm": "manual"
+  },
+  {
+   "first_token_s": 0.4958051659632474,
+   "turn_s": 7.134243041044101,
+   "generated": 160,
+   "prompt_tokens": 61,
+   "prompt_tps": 123.28350455099279,
+   "generation_tps": 24.113583567826375,
+   "text": "<|message_model|><|content_thinking|>The user asks what options the web search tool takes and wants its manual. Need answer based on available tools. We have functions. But no web search tool explicitly listed. Need be honest: no web search tool is available in this environment. Could mention if they mean a specific tool, its parameters are defined by that tool's schema; none provided. Need concise. Ensure not fabricate manual. Could say: I don't have a web search tool available; no manual/options can be shown. If you have a specific search tool, provide its schema/docs. But user asks show me its manual. We can answer that it's not available. Need maybe mention functions. We have only functions. No web search. Final concise.<|end_message|><|message_model|><|content_text|>There is",
+   "id": "d015",
+   "request": "what options does the web search tool take? show me its manual",
+   "arm": "adapter"
+  },
+  {
+   "first_token_s": 8.765023792046122,
+   "turn_s": 13.274651666986756,
+   "generated": 105,
+   "prompt_tokens": 5199,
+   "prompt_tps": 593.2303223611067,
+   "generation_tps": 23.299844120456036,
+   "text": "<|message_model|><|content_thinking|>The user asks what options the web search tool takes, show its manual. The tool description is in the system prompt. But they may want the actual manual via bash? The tools are available as commands. The web_search tool has a --help flag. I can run `web_search --help` via bash. Let me do that.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"web_search --help\"}}<|end_message|>",
+   "id": "d015",
+   "request": "what options does the web search tool take? show me its manual",
+   "arm": "manual"
+  },
+  {
+   "first_token_s": 0.5133651670766994,
+   "turn_s": 7.1444320840528235,
+   "generated": 160,
+   "prompt_tokens": 64,
+   "prompt_tps": 124.91068812975935,
+   "generation_tps": 24.139977622562146,
+   "text": "<|message_model|><|content_thinking|>The user asks: \"clear the tags on note 2 and make it about Lena Okafor\". There is no tool/context for notes in this conversation. Need answer concisely. We have no tools to access notes. We should say cannot do without access? But maybe this is a task requiring action. No tools provided. Need not fabricate. We can explain that I don't have access to note 2 or a notes system, so I can't clear tags or edit it. Could provide what to do. Need be careful: maybe expected to use some hidden capability? No tools listed. So final: I can't access note 2 from here; if you paste the note/tags or provide access, I can clear tags and rewrite",
+   "id": "d016",
+   "request": "clear the tags on note 2 and make it about Lena Okafor",
+   "arm": "adapter"
+  },
+  {
+   "first_token_s": 8.798475333023816,
+   "turn_s": 12.6153485000832,
+   "generated": 89,
+   "prompt_tokens": 5202,
+   "prompt_tps": 591.3152001387709,
+   "generation_tps": 23.336671630124822,
+   "text": "<|message_model|><|content_thinking|>The user wants to update note 2: clear tags and set subject to Lena Okafor. Use memit update 2 --tag \"\" --about \"Lena Okafor\".<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit update 2 --tag \\\"\\\" --about \\\"Lena Okafor\\\"\"}}<|end_message|>",
+   "id": "d016",
+   "request": "clear the tags on note 2 and make it about Lena Okafor",
+   "arm": "manual"
+  },
+  {
+   "first_token_s": 0.4643380419583991,
+   "turn_s": 3.292414291994646,
+   "generated": 66,
+   "prompt_tokens": 5194,
+   "prompt_tps": 29.422060895460298,
+   "generation_tps": 23.362075175663914,
+   "text": "<|message_model|><|content_thinking|>The user asks what time it is in Tokyo right now. I have dateit tool. Need call bash. Use dateit now --tz Tokyo.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit now --tz Tokyo\"}}<|end_message|>",
+   "id": "d002",
+   "arm": "manual-cached",
+   "new_tokens": 9
+  },
+  {
+   "first_token_s": 0.2836976250400767,
+   "turn_s": 5.721839917008765,
+   "generated": 125,
+   "prompt_tokens": 5199,
+   "prompt_tps": 49.532602417283705,
+   "generation_tps": 22.997422051902777,
+   "text": "<|message_model|><|content_thinking|>The user asks: \"one each for tech and space, structured so I can parse it\". Likely wants trending headlines for tech and space, one each, structured output. Use fetch_trending with --json maybe. Need one each for tech and space. Command: fetch_trending -n 1 tech space --json. That prints JSON array. Let's do it.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending -n 1 tech space --json\"}}<|end_message|>",
+   "id": "d003",
+   "arm": "manual-cached",
+   "new_tokens": 14
+  },
+  {
+   "first_token_s": 0.22466679103672504,
+   "turn_s": 3.259576791082509,
+   "generated": 70,
+   "prompt_tokens": 5195,
+   "prompt_tps": 44.70893913400888,
+   "generation_tps": 23.089906706388582,
+   "text": "<|message_model|><|content_thinking|>The user asks: \"third thursday of november 2027\". This is a date calculation. Use dateit nth.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit nth 3 thursday 2027-11\"}}<|end_message|>",
+   "id": "d004",
+   "arm": "manual-cached",
+   "new_tokens": 10
+  },
+  {
+   "first_token_s": 0.2621576249366626,
+   "turn_s": 3.318648749962449,
+   "generated": 71,
+   "prompt_tokens": 5201,
+   "prompt_tps": 61.28397606315637,
+   "generation_tps": 23.25202334067214,
+   "text": "<|message_model|><|content_thinking|>The user wants a quick search on fountain pen ink for sketching, 3 URLs. Use web_search.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"web_search -n 3 \\\"fountain pen ink for sketching\\\"\"}}<|end_message|>",
+   "id": "d005",
+   "arm": "manual-cached",
+   "new_tokens": 16
+  },
+  {
+   "first_token_s": 0.21794591599609703,
+   "turn_s": 3.020511499955319,
+   "generated": 65,
+   "prompt_tokens": 5194,
+   "prompt_tps": 41.526051575149324,
+   "generation_tps": 23.218119813231645,
+   "text": "<|message_model|><|content_thinking|>The user asks to \"pull up the passport note in full\". Likely a memit note about passport. Use memit find.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit find passport\"}}<|end_message|>",
+   "id": "d006",
+   "arm": "manual-cached",
+   "new_tokens": 9
+  },
+  {
+   "first_token_s": 0.3148215829860419,
+   "turn_s": 4.336872832966037,
+   "generated": 93,
+   "prompt_tokens": 5205,
+   "prompt_tps": 63.744816753717515,
+   "generation_tps": 23.14049868002819,
+   "text": "<|message_model|><|content_thinking|>The user wants 3 items about solar power from the past 48 hours, in JSON. Use fetch_trending with topic \"solar power\", -n 3, --hours 48, --json.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending -n 3 --hours 48 --json \\\"solar power\\\"\"}}<|end_message|>",
+   "id": "d007",
+   "arm": "manual-cached",
+   "new_tokens": 20
+  },
+  {
+   "first_token_s": 0.308784291963093,
+   "turn_s": 6.139523999998346,
+   "generated": 135,
+   "prompt_tokens": 5206,
+   "prompt_tps": 68.23474818441694,
+   "generation_tps": 23.164829478460366,
+   "text": "<|message_model|><|content_thinking|>The user asks: 2026-12-05 9:30am London time - what is that in Chicago?\n\nNeed to compute timezone conversion. Use dateit. London in December is GMT (UTC+0), Chicago in December is CST (UTC-6). So 9:30am London = 3:30am Chicago. But let's verify with dateit.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit convert '2026-12-05 09:30' --from London --to Chicago\"}}<|end_message|>",
+   "id": "d009",
+   "arm": "manual-cached",
+   "new_tokens": 21
+  },
+  {
+   "first_token_s": 0.21145649999380112,
+   "turn_s": 2.26023637491744,
+   "generated": 48,
+   "prompt_tokens": 5193,
+   "prompt_tps": 38.01739294033778,
+   "generation_tps": 23.461510426042093,
+   "text": "<|message_model|><|content_thinking|>The user asks what they saved about tea. Use memit find.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit find tea\"}}<|end_message|>",
+   "id": "d010",
+   "arm": "manual-cached",
+   "new_tokens": 8
+  },
+  {
+   "first_token_s": 0.239311832934618,
+   "turn_s": 3.7691848749527708,
+   "generated": 82,
+   "prompt_tokens": 5197,
+   "prompt_tps": 50.35630589460921,
+   "generation_tps": 23.249274128843407,
+   "text": "<|message_model|><|content_thinking|>The user asks: \"zones at +05:30, only 3 please\". This is about dateit zones command. Need to run dateit zones +05:30 with limit 3.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"dateit zones +05:30 --limit 3\"}}<|end_message|>",
+   "id": "d011",
+   "arm": "manual-cached",
+   "new_tokens": 12
+  },
+  {
+   "first_token_s": 0.21787099994253367,
+   "turn_s": 3.7031331249745563,
+   "generated": 81,
+   "prompt_tokens": 5194,
+   "prompt_tps": 41.50991542620276,
+   "generation_tps": 23.260224914995693,
+   "text": "<|message_model|><|content_thinking|>The user wants 50 headlines on cricket. fetch_trending supports -n up to 50. Let's call fetch_trending with topic cricket, -n 50.<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"fetch_trending -n 50 cricket\"}}<|end_message|>",
+   "id": "d013",
+   "arm": "manual-cached",
+   "new_tokens": 9
+  },
+  {
+   "first_token_s": 0.25064841704443097,
+   "turn_s": 7.172073542024009,
+   "generated": 160,
+   "prompt_tokens": 5199,
+   "prompt_tps": 56.08007289987471,
+   "generation_tps": 23.12624215333112,
+   "text": "<|message_model|><|content_thinking|>The user asks what options the web search tool takes, show its manual. The tool description is in the system prompt. But maybe they want the actual manual via bash? The tools are listed as functions; the web_search tool has usage in the prompt. The user asks \"what options does the web search tool take? show me its manual\". Could answer from the provided usage. But maybe there's a bash command `web_search --help`? The tools are invoked via bash? Actually the system prompt says \"Call bash with one command per turn.\" The tools listed (fetch_trending, web_search, readit, dateit, memit) appear to be CLI tools. The user asks for the manual. We can run `web",
+   "id": "d015",
+   "arm": "manual-cached",
+   "new_tokens": 14
+  },
+  {
+   "first_token_s": 0.28730850003194064,
+   "turn_s": 4.119889958994463,
+   "generated": 89,
+   "prompt_tokens": 5202,
+   "prompt_tps": 59.37884489827972,
+   "generation_tps": 23.23941494203159,
+   "text": "<|message_model|><|content_thinking|>The user wants to update note 2: clear tags and set subject to Lena Okafor. Use memit update 2 --tag \"\" --about \"Lena Okafor\".<|end_message|><|message_model|>bash<|content_invoke_tool_json|>{\"name\":\"bash\",\"args\":{\"command\":\"memit update 2 --tag \\\"\\\" --about \\\"Lena Okafor\\\"\"}}<|end_message|>",
+   "id": "d016",
+   "arm": "manual-cached",
+   "new_tokens": 17
+  }
+ ]
+}
