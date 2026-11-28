@@ -19,9 +19,12 @@
 > ✅ **Proof:** we trained five real tools into Inkling 2 Mini for **$2.29** of training. With a **63-token** prompt it wrote the right first command on **108 of 140** requests it had never seen. The same model reading **5,201 tokens** of manuals got **102**. Try it: `git clone https://github.com/shoemoney/tools-in-the-weights && cd tools-in-the-weights && ./setup.sh`
 
 <p align="center">
+<picture>
+<source media="(max-width: 600px)" srcset="docs/media/chart-scoreboard.svg">
 <img src="docs/media/side-by-side.gif" width="900" alt="Side by side replay: on the first request the stock model reads 5,195 tokens with its manuals and the trained model reads 57; both are given the same four requests. They write the same date command; asked to order a pizza the stock model lists the saved notes while the trained model just answers; the stock model calls a search function it was never given while the trained model runs the search; and the trained model gets one wrong that the stock model gets right. A scoreboard follows: 102 against 108 right first commands, 48 against 60 requests left alone, 5,201 against 63 tokens.">
+</picture>
 </p>
-<p align="center"><sub>Replayed from the real test logs. Playback speed is not model speed. Full video with the one the trained model gets wrong: <a href="docs/media/side-by-side.mp4">side-by-side.mp4</a> (82 seconds).</sub></p>
+<p align="center"><sub>Four real test requests, then the scoreboard. The full video, with the one the trained model gets wrong: <a href="docs/media/side-by-side.mp4">side-by-side.mp4</a> (82 seconds).</sub></p>
 
 > [!IMPORTANT]
 > **The honest headline is "as good as the manuals", not "better than the manuals".** 108 against 102 is inside the noise for a test this size. What is solid: the prompt is 98.8% smaller, the price per request is about one seventeenth, and the trained model reaches for tools nobody asked for far less often (it left them alone on 60 and 57 of 60 requests on its two training runs, against 48). What it cost: it invents an option now and then, and one tool got worse. Everything is laid out below, including what we got wrong along the way.
@@ -98,6 +101,10 @@ flowchart TB
     end
     A4 --> C{"Same result?"}
     B4 --> C
+    classDef stock fill:#a9bdd6,stroke:#5f7391,color:#0b1220
+    classDef trained fill:#3ddc84,stroke:#1f8f55,color:#0b1220
+    class A3 stock
+    class B3 trained
 ```
 
 A person who has used a tool for a year does not open the manual each time. We wanted to know whether a model can get to the same place: learn the tools once, in training, and then work from a prompt with no tool text in it.
@@ -242,6 +249,9 @@ Right first commands on the third blind test.
 <img src="docs/media/chart-tools.svg" width="560" alt="Bar chart of right first commands per tool on the third blind test, trained against stock with manuals: dateit 26 and 21 of 30, readit 26 and 24 of 32, web_search 20 and 12 of 26, fetch_trending 19 and 23 of 28, memit 17 and 22 of 24.">
 </p>
 
+<details>
+<summary>🔢 The same numbers as a table</summary>
+
 | Tool | Requests | 🧠 Trained | 📘 Stock + manuals | Who is ahead |
 |---|---|---|---|---|
 | 📅 `dateit` | 30 | 26 | 21 | 🧠 trained |
@@ -250,6 +260,8 @@ Right first commands on the third blind test.
 | 📰 `fetch_trending` | 28 | 19 | 23 | 📘 manuals |
 | 🗒️ `memit` | 24 | 17 | 22 | 📘 manuals |
 | **All five** | **140** | **108** | **102** | a tie |
+
+</details>
 
 > [!NOTE]
 > Leave `web_search` out and the stock model is slightly ahead: 88 against 90.
@@ -262,11 +274,16 @@ Each row is that round's newest adapter on that round's fresh blind test, agains
 <img src="docs/media/chart-rounds.svg" width="560" alt="Bar chart of all three rounds, trained against stock with manuals. Right first command: 69 and 65 of 80, 86 and 73 of 110, 108 and 102 of 140. No needless tool call: 38 and 30 of 40, 45 and 40 of 50, 60 and 48 of 60.">
 </p>
 
+<details>
+<summary>🔢 The same numbers as a table</summary>
+
 | Round | Blind test | 🧠 Trained: right first command | 📘 Stock + manuals | 🧠 Trained: no needless call | 📘 Stock + manuals |
 |---|---|---|---|---|---|
 | 1 | 120 requests (80 tool, 40 none) | 69 of 80 | 65 of 80 | 38 of 40 | 30 of 40 |
 | 2 | 160 requests (110 tool, 50 none) | 86 of 110 | 73 of 110 | 45 of 50 | 40 of 50 |
 | 3 | 200 requests (140 tool, 60 none) | 108 of 140 | 102 of 140 | 60 of 60 | 48 of 60 |
+
+</details>
 
 > [!WARNING]
 > The round-1 adapter did **not** hold up on blind test 2 (65 of 110, behind the manuals' 73). That is why there is a round 2, and why one blind test is never enough.
@@ -352,7 +369,7 @@ tools-in-the-weights/
 │   ├── PREREG*.md       the three plans, written before each round's results
 │   ├── RESULTS*.md      the three full write-ups
 │   ├── blind*.jsonl     the three blind tests
-│   ├── code/            the generator, the frozen world, the scorer, training and evaluation
+│   ├── code/            generator, frozen world, scorer, training, evaluation
 │   ├── world/           the rules of the frozen world
 │   ├── evidence*/       every request we ran, with the full conversation
 │   └── analyse3.py      turns the logs into the tables above
@@ -362,8 +379,7 @@ tools-in-the-weights/
 
 ## 🧾 Mistakes and limits
 
-> [!NOTE]
-> We would sooner you heard these from us.
+We would sooner you heard these from us.
 
 - **We ran the baseline wrong once** (the short manuals, above). The correct run was made after the trained model's scores existed. Only the manual setting changed, and both runs are published in `study/evidence3/`.
 - **Our first training data had a bug.** In round 1 some of the sampled answers were the model's private scratch notes and not its answer. We caught it by reading the data before training, and fixed and regenerated it. That, and three sampling runs that aborted, is why sampling cost several times its estimate in round 1.
