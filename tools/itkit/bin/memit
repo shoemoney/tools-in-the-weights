@@ -1,0 +1,1059 @@
+#!/usr/bin/env python3
+"""memit: notes that last. One SQLite file, searched with FTS5 when the build has it."""
+
+import argparse
+import difflib
+import json
+import os
+import re
+import shlex
+import sqlite3
+import sys
+import time
+from datetime import datetime
+
+VERSION = "0.1.0"
+SCHEMA_VERSION = 1
+MAX_TEXT = 10000
+MAX_ABOUT = 200
+MAX_TAG = 40
+MAX_TAGS = 20
+MAX_QUERY_TOKENS = 25
+
+# Tests set this to force the LIKE scan even when FTS5 is available.
+NO_FTS_ENV = "ITKIT_MEMIT_NO_FTS"
+
+ALIASES = {}
+for _canon, _names in {
+    "add": "add remember save note new store",
+    "find": "find recall search query lookup",
+    "list": "list ls recent",
+    "show": "show get view read",
+    "update": "update edit",
+    "forget": "forget delete rm remove del",
+    "tags": "tags labels",
+    "stats": "stats info",
+}.items():
+    for _n in _names.split():
+        ALIASES[_n] = _canon
+
+STOPWORDS = set(
+    "a an the and or of to in on at for with is are was were be been it this that what which who "
+    "whom how do does did i me my we our you your about from by as not".split()
+)
+OPERATORS = {"AND", "OR", "NOT", "NEAR"}
+
+STATIC_TRY = {
+    "add": 'memit add "Priya Nair prefers tea over coffee" --tag people',
+    "find": 'memit find "budget meeting"',
+    "list": "memit list --limit 5",
+    "show": "memit list",
+    "update": "memit list",
+    "forget": "memit list",
+    "tags": "memit tags",
+    "stats": "memit stats",
+}
+
+MAIN_HELP = """memit: notes that last. Save a fact now, find it in a later session.
+
+usage: memit COMMAND [ARGS] [--json]
+
+commands:
+  add TEXT          save a note, prints "saved ID"
+  find QUERY        search notes, best match first
+  list              recent notes, newest first
+  show ID           one note in full
+  update ID [TEXT]  change a note's text, tags or subject
+  forget ID         delete one note
+  tags              every tag with its count
+  stats             counts, oldest, newest, database path
+
+also accepted: remember, save (add); recall, search (find); ls (list);
+  get (show); edit (update); delete, rm (forget). Quotes around TEXT are optional.
+exit codes: 0 ok, 1 failed (no such note), 2 bad call, 3 no results
+database: $ITKIT_HOME/memit.db (default ~/.local/share/itkit/memit.db)
+"memit COMMAND --help" lists that command's flags.
+
+examples:
+  memit add "Priya Nair prefers tea over coffee" --tag people --about "Priya Nair"
+  memit add "Budget meeting moved to Friday 2pm" --tag work,calendar
+  memit find "budget meetings" --since 7d
+  memit list --tag work --limit 3
+  memit show 1
+  memit update 1 "Priya Nair prefers green tea" --tag people,drinks
+  memit tags
+  memit forget 2"""
+
+HELP = {
+    "add": """memit add: save a note
+usage: memit add TEXT [--tag a,b] [--about SUBJECT] [--json]
+  TEXT        the note, up to 10000 characters; quotes are optional; "-" reads stdin
+  --tag a,b   tags, lowercased and sorted (also --tags, -t; repeatable)
+  --about S   the subject the note is about (also --subject)
+  --json      one JSON object
+prints "saved ID", or "already saved ID" when identical text exists
+examples:
+  memit add "Dentist appointment is at Harrow Clinic" --tag health
+  memit add Lena Okafor uses the staging server --about "Lena Okafor" --json""",
+    "find": """memit find: search notes, best match first
+usage: memit find QUERY [--tag T] [--about S] [--since AGE] [--limit N] [--offset N] [--max-chars N] [--json]
+  QUERY          words in any order, all required; endings are ignored (meetings finds meeting)
+                 if nothing has all the words, notes with any word follow "(partial matches)"
+  --tag T        only notes with this tag (comma list: all required; also --tags, -t)
+  --about S      only notes whose subject contains S
+  --since AGE    only notes newer than AGE: 30min, 12h, 7d, 2w, or a date 2026-11-01
+  --limit N      notes to show (default 5; also -n)
+  --offset N     skip the first N results (the NEXT line uses it)
+  --max-chars N  output budget (default 4000)
+  --json         one JSON object
+exit 3 and "no results" when nothing matches
+examples:
+  memit find "budget meetings"
+  memit find tea --tag people --limit 3""",
+    "list": """memit list: recent notes, newest first
+usage: memit list [--tag T] [--about S] [--since AGE] [--limit N] [--offset N] [--max-chars N] [--json]
+  --tag T        only notes with this tag (comma list: all required; also --tags, -t)
+  --about S      only notes whose subject contains S
+  --since AGE    only notes newer than AGE: 30min, 12h, 7d, 2w, or a date 2026-11-01
+  --limit N      notes to show (default 20; also -n)
+  --offset N     skip the first N notes (the NEXT line uses it)
+  --max-chars N  output budget (default 4000)
+  --json         one JSON object
+examples:
+  memit list
+  memit list --tag work --since 2w --limit 10""",
+    "show": """memit show: one note in full
+usage: memit show ID [--offset N] [--max-chars N] [--json]
+  ID             the number printed by add, find or list
+  --offset N     start at character N of the text (the NEXT line of a cut note uses it)
+  --max-chars N  output budget (default 4000)
+  --json         one JSON object
+examples:
+  memit show 1
+  memit show 2 --json""",
+    "update": """memit update: change a note
+usage: memit update ID [TEXT] [--tag a,b] [--about S] [--json]
+  ID          the number printed by add, find or list
+  TEXT        new text (quotes optional; "-" reads stdin); omit to keep the text
+  --tag a,b   replace the tags ("" clears them; also --tags, -t)
+  --about S   replace the subject ("" clears it; also --subject)
+  --json      one JSON object
+prints "updated ID"; fields you do not give stay as they were
+examples:
+  memit update 1 "Priya Nair prefers green tea"
+  memit update 3 --tag health,travel""",
+    "forget": """memit forget: delete one note by id
+usage: memit forget ID [--json]
+  ID      the number printed by add, find or list; one id per call
+  --json  one JSON object
+prints "forgot ID"; the id is never reused
+examples:
+  memit forget 2
+  memit forget 3 --json""",
+    "tags": """memit tags: every tag with its count, most used first
+usage: memit tags [--offset N] [--max-chars N] [--json]
+  --offset N     skip the first N tags (the NEXT line uses it)
+  --max-chars N  output budget (default 4000)
+  --json         one JSON object
+exit 3 and "no results" when no note has a tag
+examples:
+  memit tags
+  memit tags --json""",
+    "stats": """memit stats: how much is saved
+usage: memit stats [--json]
+  --json  one JSON object
+lines: notes, tags, oldest, newest, database
+examples:
+  memit stats
+  memit stats --json""",
+}
+
+
+class Fail(Exception):
+    def __init__(self, code, msg, try_=None):
+        Exception.__init__(self, msg)
+        self.code = code
+        self.msg = msg
+        self.try_ = try_
+
+
+def fail(msg, try_=None, code=2):
+    raise Fail(code, msg, try_)
+
+
+def one_line(s):
+    return " ".join(str(s).split())
+
+
+def clean(s):
+    return s.encode("utf-8", "replace").decode("utf-8").replace("\x00", "")
+
+
+def q(s):
+    return shlex.quote(s)
+
+
+# ---------------------------------------------------------------- clock
+
+def now():
+    raw = os.environ.get("ITKIT_NOW")
+    if raw and raw.strip():
+        try:
+            d = datetime.fromisoformat(raw.strip().replace("Z", "+00:00"))
+        except ValueError:
+            d = None
+        if d is None or d.tzinfo is None:
+            fail("ITKIT_NOW must be an ISO 8601 datetime with an offset, got %s" % q(raw),
+                 "ITKIT_NOW=2026-11-26T12:00:00-06:00 memit stats")
+        return d
+    return datetime.now().astimezone()
+
+
+def parse_since(s):
+    t = s.strip().lower()
+    m = re.fullmatch(r"(\d+)\s*(min|mins|minutes?|m|h|hrs?|hours?|d|days?|w|wks?|weeks?)", t)
+    if m:
+        unit = m.group(2)
+        secs = 60 if unit.startswith("m") else 3600 if unit.startswith("h") else \
+            86400 if unit.startswith("d") else 604800
+        return int(now().timestamp()) - int(m.group(1)) * secs
+    try:
+        d = datetime.strptime(t, "%Y-%m-%d").replace(tzinfo=now().tzinfo)
+        return int(d.timestamp())
+    except ValueError:
+        fail("cannot read age %s; use 30min, 12h, 7d, 2w or a date like 2026-11-01" % q(s),
+             "memit list --since 7d")
+
+
+# ---------------------------------------------------------------- database
+
+def home_dir():
+    return os.environ.get("ITKIT_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share", "itkit")
+
+
+def db_path():
+    return os.path.join(home_dir(), "memit.db")
+
+
+FTS = {"on": False}
+
+
+def busy(e):
+    m = str(e).lower()
+    return "locked" in m or "busy" in m
+
+
+def connect(write=True):
+    """Open the database. Read-only commands on a missing database get an empty in-memory one."""
+    path = db_path()
+    if not write and not os.path.exists(path):
+        conn = sqlite3.connect(":memory:", isolation_level=None)
+        conn.row_factory = sqlite3.Row
+        migrate(conn)
+        return conn
+    d = home_dir()
+    alt = "ITKIT_HOME=/tmp/itkit-notes memit stats"
+    old_umask = os.umask(0o077)
+    try:
+        try:
+            os.makedirs(d, mode=0o700, exist_ok=True)
+        except OSError as e:
+            fail("cannot create the data folder %s (%s)" % (q(d), e.strerror or e), alt, 1)
+        if write and not os.access(d, os.W_OK | os.X_OK):
+            fail("the data folder %s is not writable" % q(d), alt, 1)
+        conn = sqlite3.connect(path, timeout=15, isolation_level=None)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA busy_timeout=15000")
+        for _ in range(100):
+            try:
+                conn.execute("PRAGMA journal_mode=WAL")
+                break
+            except sqlite3.OperationalError as e:
+                if not busy(e):
+                    raise
+                time.sleep(0.1)
+        conn.execute("PRAGMA synchronous=NORMAL")
+        migrate(conn)
+    finally:
+        os.umask(old_umask)
+    return conn
+
+
+class Txn:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def __enter__(self):
+        self.conn.execute("BEGIN IMMEDIATE")
+        return self.conn
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is None:
+            self.conn.execute("COMMIT")
+        else:
+            try:
+                self.conn.execute("ROLLBACK")
+            except sqlite3.Error:
+                pass
+        return False
+
+
+# Each entry upgrades the database by one version. Statements must be safe to repeat.
+MIGRATIONS = {
+    1: [
+        """CREATE TABLE IF NOT EXISTS notes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            text TEXT NOT NULL,
+            tags TEXT NOT NULL DEFAULT '',
+            about TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            created_ts INTEGER NOT NULL,
+            updated_at TEXT NOT NULL,
+            updated_ts INTEGER NOT NULL)""",
+        "CREATE INDEX IF NOT EXISTS notes_created ON notes (created_ts)",
+        "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
+    ],
+}
+
+
+def migrate(conn):
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+    if version > SCHEMA_VERSION:
+        fail("the database %s was made by a newer memit (schema %d)" % (q(db_path()), version),
+             "memit --version", 1)
+    if version < SCHEMA_VERSION:
+        with Txn(conn):
+            version = conn.execute("PRAGMA user_version").fetchone()[0]
+            for v in range(version + 1, SCHEMA_VERSION + 1):
+                for stmt in MIGRATIONS[v]:
+                    conn.execute(stmt)
+                conn.execute("PRAGMA user_version=%d" % v)
+    setup_fts(conn)
+
+
+def setup_fts(conn):
+    try:
+        conn.execute(
+            "CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5("
+            "text, tags, about, tokenize='porter unicode61 remove_diacritics 2')")
+    except sqlite3.OperationalError as e:
+        if "fts5" in str(e).lower() or "no such module" in str(e).lower():
+            FTS["on"] = False
+            return
+        raise
+    FTS["on"] = True
+    n = conn.execute("SELECT count(*) FROM notes").fetchone()[0]
+    f = conn.execute("SELECT count(*) FROM notes_fts").fetchone()[0]
+    dirty = conn.execute("SELECT value FROM meta WHERE key='fts_dirty'").fetchone()
+    if n != f or dirty:
+        with Txn(conn):
+            conn.execute("DELETE FROM notes_fts")
+            for r in conn.execute("SELECT * FROM notes").fetchall():
+                fts_put(conn, r["id"], r["text"], r["tags"], r["about"])
+            conn.execute("DELETE FROM meta WHERE key='fts_dirty'")
+
+
+def fts_put(conn, nid, text, tags, about):
+    conn.execute("DELETE FROM notes_fts WHERE rowid=?", (nid,))
+    conn.execute("INSERT INTO notes_fts(rowid, text, tags, about) VALUES (?,?,?,?)",
+                 (nid, text, tags.replace(",", " "), about))
+
+
+def fts_drop(conn, nid):
+    conn.execute("DELETE FROM notes_fts WHERE rowid=?", (nid,))
+
+
+def index_write(conn, nid, text, tags, about):
+    if FTS["on"]:
+        fts_put(conn, nid, text, tags, about)
+    else:
+        conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES ('fts_dirty','1')")
+
+
+def index_delete(conn, nid):
+    if FTS["on"]:
+        fts_drop(conn, nid)
+    else:
+        conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES ('fts_dirty','1')")
+
+
+def db_fail(e):
+    path = db_path()
+    m = str(e).lower()
+    if busy(e):
+        fail("the database is busy; another process is writing to it", "memit stats", 1)
+    if any(w in m for w in ("unable to open", "readonly", "read-only", "permission", "disk i/o")):
+        fail("cannot use the database %s (%s)" % (q(path), one_line(e)),
+             "ITKIT_HOME=/tmp/itkit-notes memit stats", 1)
+    fail("the database %s is damaged (%s); move it aside and memit starts a fresh one"
+         % (q(path), one_line(e)), "mv %s %s" % (q(path), q(path + ".damaged")), 1)
+
+
+# ---------------------------------------------------------------- notes
+
+def split_tags(s):
+    return [t for t in (x.strip() for x in s.split(",")) if t]
+
+
+def to_note(r):
+    return {
+        "id": r["id"],
+        "date": r["created_at"][:10],
+        "created_at": r["created_at"],
+        "updated_at": r["updated_at"],
+        "tags": split_tags(r["tags"]),
+        "about": r["about"],
+        "text": r["text"],
+    }
+
+
+def header(n):
+    h = "%d  %s  [%s]" % (n["id"], n["date"], ",".join(n["tags"]))
+    if n["about"]:
+        h += "  about: " + n["about"]
+    return h
+
+
+def indent(text):
+    return "\n".join("  " + ln for ln in text.split("\n"))
+
+
+def render(n):
+    return header(n) + "\n" + indent(n["text"])
+
+
+def parse_tags(values, cmd="add"):
+    if values is None:
+        return None
+    out = set()
+    for v in values:
+        for t in split_tags(clean(v)):
+            t = re.sub(r"\s+", "-", t.lstrip("#").strip().lower())
+            if not t:
+                continue
+            if len(t) > MAX_TAG:
+                fail("tag %s is longer than %d characters" % (q(t[:20] + "..."), MAX_TAG),
+                     STATIC_TRY["add"])
+            out.add(t)
+    if len(out) > MAX_TAGS:
+        fail("more than %d tags" % MAX_TAGS, STATIC_TRY["add"])
+    return sorted(out)
+
+
+def parse_about(v):
+    if v is None:
+        return None
+    v = one_line(clean(v))
+    if len(v) > MAX_ABOUT:
+        fail("--about is longer than %d characters" % MAX_ABOUT, STATIC_TRY["add"])
+    return v
+
+
+def read_stdin():
+    # a note is at most MAX_TEXT characters of up to 4 bytes each, plus a margin for the newline
+    cap = MAX_TEXT * 4 + 2
+    data = sys.stdin.buffer.read(cap + 1)
+    if len(data) > cap:
+        fail("text on stdin is longer than %d characters; split it into notes of %d characters or fewer"
+             % (MAX_TEXT, MAX_TEXT), STATIC_TRY["add"])
+    return data.decode("utf-8", "replace")
+
+
+def get_text(words, cmd, id_=None):
+    if words == ["-"]:
+        raw = read_stdin()
+    else:
+        raw = " ".join(words)
+    text = clean(raw).replace("\r\n", "\n").replace("\r", "\n").strip()
+    if not text:
+        if cmd == "update":
+            fail("the new text is empty", "memit update %s --tag work" % id_)
+        fail("no text to save", STATIC_TRY["add"])
+    if len(text) > MAX_TEXT:
+        piece = text[:60].replace("\n", " ")
+        fail("text is %d characters and the limit is %d; split it into notes of %d characters or fewer"
+             % (len(text), MAX_TEXT, MAX_TEXT),
+             "memit %s %s" % (cmd if cmd == "add" else "add", q(piece)))
+    return text
+
+
+def parse_id(tok, cmd):
+    s = str(tok).strip().lstrip("#")
+    if re.fullmatch(r"\d{1,18}", s) and int(s) >= 1:
+        return int(s)
+    if re.fullmatch(r"-?\d+", s):
+        fail("note id must be a positive whole number, got %s" % q(str(tok)), "memit list")
+    fail("note id must be a number, got %s; look the note up first" % q(str(tok)[:60]),
+         "memit find %s" % q(str(tok)[:60]) if str(tok).strip() else "memit list")
+
+
+def get_note(conn, nid):
+    r = conn.execute("SELECT * FROM notes WHERE id=?", (nid,)).fetchone()
+    if r is None:
+        fail("no note with id %d" % nid, "memit list", 1)
+    return r
+
+
+def make_keep(a):
+    tags = parse_tags(a.tag) if a.tag else []
+    about = one_line(clean(a.about)).casefold() if a.about else ""
+    since = parse_since(a.since) if getattr(a, "since", None) else None
+
+    def keep(r):
+        if tags and not set(tags) <= set(split_tags(r["tags"])):
+            return False
+        if about and about not in r["about"].casefold():
+            return False
+        if since is not None and r["created_ts"] < since:
+            return False
+        return True
+    return keep
+
+
+# ---------------------------------------------------------------- search
+
+def tokens(text):
+    raw = re.findall(r"[^\W_]+", text)
+    plain = [t for t in raw if t not in OPERATORS] or raw
+    seen, low = set(), []
+    for t in plain:
+        k = t.casefold()
+        if k not in seen:
+            seen.add(k)
+            low.append(k)
+    return ([t for t in low if t not in STOPWORDS] or low)[:MAX_QUERY_TOKENS]
+
+
+def variants(t):
+    v = {t}
+    for suf in ("ings", "ing", "ed", "es", "s"):
+        if t.endswith(suf) and len(t) - len(suf) >= 3:
+            stem = t[:-len(suf)]
+            v.add(stem)
+            if len(stem) > 3 and stem[-1] == stem[-2]:
+                v.add(stem[:-1])
+            break
+    return v
+
+
+def word_forms(r):
+    """Counts of every word of a note (text, tags, subject) under each of its stemmed variants.
+    Whole words only, so the scan agrees with the FTS index. Raw words are keyed with a NUL prefix."""
+    forms = {}
+    blob = r["text"] + " " + r["tags"].replace(",", " ") + " " + r["about"]
+    for w in re.findall(r"[^\W_]+", blob.casefold()):
+        for f in variants(w):
+            forms[f] = forms.get(f, 0) + 1
+        forms.setdefault("\0" + w, 0)
+    return forms
+
+
+def hay(r):
+    return (r["text"] + "\n" + r["tags"].replace(",", " ") + "\n" + r["about"]).casefold()
+
+
+def fts_rows(conn, toks, partial):
+    if partial:
+        parts = []
+        for t in toks:
+            parts.append('"%s"' % t)
+            if len(t) >= 3:
+                parts.append('"%s" *' % t)
+        expr = " OR ".join(parts)
+    else:
+        expr = " ".join('"%s"' % t for t in toks)
+    return conn.execute(
+        "SELECT n.* FROM notes_fts JOIN notes n ON n.id = notes_fts.rowid "
+        "WHERE notes_fts MATCH ? ORDER BY bm25(notes_fts, 1.0, 2.0, 2.0), n.created_ts DESC, n.id DESC",
+        (expr,)).fetchall()
+
+
+def newest_first(rows):
+    return sorted(rows, key=lambda r: (-r["created_ts"], -r["id"]))
+
+
+def scan_rows(conn, query, toks, keep):
+    rows = [r for r in conn.execute("SELECT * FROM notes").fetchall() if keep(r)]
+    if not toks:
+        needle = query.strip().casefold()
+        return newest_first([r for r in rows if needle in hay(r)]), False
+    scored = []
+    for r in rows:
+        forms = word_forms(r)
+        words = [k[1:] for k in forms if k.startswith("\0")]
+        hits = score = phits = pscore = 0
+        for t in toks:
+            c = max(forms.get(v, 0) for v in variants(t))
+            if c:
+                hits += 1
+                score += c
+            if c or (len(t) >= 3 and any(w.startswith(t) for w in words)):
+                phits += 1
+                pscore += max(c, 1)
+        scored.append((r, hits, score, phits, pscore))
+    strict = [x for x in scored if x[1] == len(toks)]
+    if strict:
+        strict.sort(key=lambda x: (-x[2], -x[0]["created_ts"], -x[0]["id"]))
+        return [x[0] for x in strict], False
+    part = [x for x in scored if x[3]]
+    part.sort(key=lambda x: (-x[3], -x[4], -x[0]["created_ts"], -x[0]["id"]))
+    return [x[0] for x in part], True
+
+
+def search(conn, query, keep):
+    toks = tokens(query)
+    if toks and FTS["on"] and not os.environ.get(NO_FTS_ENV):
+        try:
+            for partial in (False, True):
+                rows = [r for r in fts_rows(conn, toks, partial) if keep(r)]
+                if rows:
+                    return rows, partial
+            return [], False
+        except sqlite3.OperationalError as e:
+            if not any(w in str(e).lower() for w in ("syntax", "fts5", "parse", "unterminated")):
+                raise
+    return scan_rows(conn, query, toks, keep)
+
+
+# ---------------------------------------------------------------- output
+
+def write_out(s):
+    sys.stdout.write(s + "\n")
+
+
+def emit_json(obj):
+    write_out(json.dumps(obj, ensure_ascii=False))
+
+
+def slice_text(text, offset, budget):
+    budget = max(budget, 1)
+    end = min(len(text), offset + budget)
+    if end >= len(text):
+        return text[offset:], None
+    seg = text[offset:end]
+    cut = seg.rfind("\n")
+    if cut > 0:
+        end = offset + cut + 1
+    else:
+        sp = seg.rfind(" ")
+        if sp > 0:
+            end = offset + sp + 1
+    return text[offset:end], end
+
+
+def budget(a):
+    return a.max_chars or 4000
+
+
+def keep_budget(a):
+    return " --max-chars %d" % a.max_chars if a.max_chars else ""
+
+
+def render_note_cut(n, offset, max_chars, head_lines=(), next_prefix="", suffix=""):
+    """Header plus as much of the text as fits; the last line says how to continue."""
+    text = n["text"]
+    if offset > len(text):
+        fail("offset %d is past the end of note %d (%d characters)" % (offset, n["id"], len(text)),
+             "memit show %d" % n["id"])
+    base = header(n) + "".join("\n" + h for h in head_lines)
+    budget = max_chars - len(base) - 1
+    for _ in range(8):
+        chunk, nxt = slice_text(text, offset, budget)
+        out = base + "\n" + indent(chunk[:-1] if chunk.endswith("\n") and nxt is not None else chunk)
+        over = len(out) - max_chars
+        if over <= 0 or budget <= 1:
+            break
+        budget -= over
+    if nxt is not None:
+        out += "\n... cut: %d more chars. NEXT: %s--offset %d%s" % (len(text) - nxt, next_prefix, nxt, suffix)
+    return out
+
+
+def page(blocks, max_chars, offset, more, first_note=None, limit=None, suffix=""):
+    """Whole blocks that fit the budget, then one line saying what is left."""
+    if first_note is not None and len(blocks[0]) + 1 > max_chars:
+        return [render_note_cut(first_note, 0, max_chars, suffix=suffix,
+                                next_prefix="memit show %d " % first_note["id"])]
+    out, used = [], 0
+    for b in blocks:
+        if out and used + len(b) + 1 > max_chars:
+            break
+        out.append(b)
+        used += len(b) + 1
+    if len(out) < len(blocks):
+        rest = sum(len(b) + 1 for b in blocks[len(out):])
+        flags = "--offset %d" % (offset + len(out))
+        if limit is not None:
+            flags += " --limit %d" % (len(blocks) - len(out))
+        out.append("... cut: %d more chars. NEXT: %s%s" % (rest, flags, suffix))
+    elif more:
+        flags = "--offset %d" % (offset + len(blocks))
+        if limit is not None:
+            flags += " --limit %d" % min(limit, more)
+        out.append("... cut: %d more notes. NEXT: %s%s" % (more, flags, suffix))
+    return out
+
+
+def emit_notes(a, notes, total, offset, partial=False):
+    more = max(total - offset - len(notes), 0)
+    if a.json:
+        emit_json({"count": len(notes), "more": more, "partial": partial, "notes": notes})
+        return
+    lines = page([render(n) for n in notes], budget(a), offset, more, notes[0], a.limit, keep_budget(a))
+    write_out("\n".join((["(partial matches)"] if partial else []) + lines))
+
+
+# ---------------------------------------------------------------- commands
+
+def cmd_add(a):
+    text = get_text(a.text, "add")
+    tags = parse_tags(a.tag) or []
+    about = parse_about(a.about) or ""
+    conn = connect()
+    stamp = now()
+    iso = stamp.isoformat(timespec="seconds")
+    ts = int(stamp.timestamp())
+    with Txn(conn):
+        dup = conn.execute("SELECT id FROM notes WHERE text=? ORDER BY id LIMIT 1", (text,)).fetchone()
+        if dup:
+            nid, status = dup["id"], "already saved"
+        else:
+            tag_s = ",".join(tags)
+            cur = conn.execute(
+                "INSERT INTO notes(text, tags, about, created_at, created_ts, updated_at, updated_ts) "
+                "VALUES (?,?,?,?,?,?,?)", (text, tag_s, about, iso, ts, iso, ts))
+            nid, status = cur.lastrowid, "saved"
+            index_write(conn, nid, text, tag_s, about)
+    if a.json:
+        emit_json({"id": nid, "status": status.replace(" ", "_")})
+    else:
+        write_out("%s %d" % (status, nid))
+    return 0
+
+
+def cmd_find(a):
+    query = clean(" ".join(a.query)).strip()
+    if not query:
+        has_filter = a.tag or a.about or a.since
+        fail("find needs words to search for",
+             "memit list" + (" --tag %s" % q(",".join(a.tag)) if a.tag else "") if has_filter
+             else STATIC_TRY["find"])
+    keep = make_keep(a)
+    conn = connect(write=False)
+    rows, partial = search(conn, query, keep)
+    return finish_list(a, rows, partial)
+
+
+def cmd_list(a):
+    keep = make_keep(a)
+    conn = connect(write=False)
+    rows = newest_first([r for r in conn.execute("SELECT * FROM notes").fetchall() if keep(r)])
+    return finish_list(a, rows, False)
+
+
+def finish_list(a, rows, partial):
+    if not rows:
+        if a.json:
+            emit_json({"count": 0, "more": 0, "partial": False, "notes": []})
+        else:
+            write_out("no results")
+        return 3
+    window = rows[a.offset:a.offset + a.limit]
+    if not window:
+        fail("offset %d is past the last result (%d found)" % (a.offset, len(rows)),
+             "memit %s" % a.cmd)
+    emit_notes(a, [to_note(r) for r in window], len(rows), a.offset, partial)
+    return 0
+
+
+def cmd_show(a):
+    if len(a.ids) != 1:
+        if not a.ids:
+            fail("show needs a note id", "memit list")
+        fail("show takes one id, got %d; run it once per note" % len(a.ids),
+             "memit show %s" % q(a.ids[0]))
+    nid = parse_id(a.ids[0], "show")
+    conn = connect(write=False)
+    n = to_note(get_note(conn, nid))
+    if a.json:
+        emit_json(n)
+        return 0
+    extra = []
+    if n["updated_at"] != n["created_at"]:
+        extra.append("updated: " + n["updated_at"][:10])
+    out = render_note_cut(n, a.offset, budget(a), extra, suffix=keep_budget(a))
+    write_out(out)
+    return 0
+
+
+def cmd_update(a):
+    if not a.args:
+        fail("update needs a note id and what to change", "memit list")
+    nid = parse_id(a.args[0], "update")
+    words = a.args[1:]
+    tags = parse_tags(a.tag)
+    about = parse_about(a.about)
+    if not words and tags is None and about is None:
+        fail("nothing to change: give new text, --tag or --about",
+             'memit update %d "new text"' % nid)
+    text = get_text(words, "update", nid) if words else None
+    conn = connect()
+    stamp = now()
+    iso = stamp.isoformat(timespec="seconds")
+    ts = int(stamp.timestamp())
+    with Txn(conn):
+        r = get_note(conn, nid)
+        new_text = r["text"] if text is None else text
+        new_tags = r["tags"] if tags is None else ",".join(tags)
+        new_about = r["about"] if about is None else about
+        conn.execute("UPDATE notes SET text=?, tags=?, about=?, updated_at=?, updated_ts=? WHERE id=?",
+                     (new_text, new_tags, new_about, iso, ts, nid))
+        index_write(conn, nid, new_text, new_tags, new_about)
+    if a.json:
+        emit_json({"id": nid, "status": "updated"})
+    else:
+        write_out("updated %d" % nid)
+    return 0
+
+
+def cmd_forget(a):
+    if len(a.ids) != 1:
+        if not a.ids:
+            fail("forget needs a note id", "memit list")
+        fail("forget deletes one note per call, got %d ids; run it once per note" % len(a.ids),
+             "memit forget %s" % q(a.ids[0]))
+    nid = parse_id(a.ids[0], "forget")
+    conn = connect()
+    with Txn(conn):
+        get_note(conn, nid)
+        conn.execute("DELETE FROM notes WHERE id=?", (nid,))
+        index_delete(conn, nid)
+    if a.json:
+        emit_json({"id": nid, "status": "forgot"})
+    else:
+        write_out("forgot %d" % nid)
+    return 0
+
+
+def tag_counts(conn):
+    counts = {}
+    for r in conn.execute("SELECT tags FROM notes").fetchall():
+        for t in split_tags(r["tags"]):
+            counts[t] = counts.get(t, 0) + 1
+    return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+
+
+def cmd_tags(a):
+    conn = connect(write=False)
+    items = tag_counts(conn)
+    if not items:
+        if a.json:
+            emit_json({"count": 0, "tags": []})
+        else:
+            write_out("no results")
+        return 3
+    window = items[a.offset:]
+    if not window:
+        fail("offset %d is past the last tag (%d tags)" % (a.offset, len(items)), "memit tags")
+    if a.json:
+        emit_json({"count": len(items), "tags": [{"tag": t, "count": c} for t, c in window]})
+        return 0
+    lines = page(["%s: %d" % kv for kv in window], budget(a), a.offset, 0, suffix=keep_budget(a))
+    write_out("\n".join(lines))
+    return 0
+
+
+def cmd_stats(a):
+    conn = connect(write=False)
+    rows = conn.execute("SELECT count(*) AS n, min(created_at) AS lo, max(created_at) AS hi FROM notes").fetchone()
+    nt = len(tag_counts(conn))
+    oldest = conn.execute("SELECT created_at FROM notes ORDER BY created_ts, id LIMIT 1").fetchone()
+    newest = conn.execute("SELECT created_at FROM notes ORDER BY created_ts DESC, id DESC LIMIT 1").fetchone()
+    info = {
+        "notes": rows["n"],
+        "tags": nt,
+        "oldest": oldest["created_at"][:10] if oldest else None,
+        "newest": newest["created_at"][:10] if newest else None,
+        "database": db_path(),
+    }
+    if a.json:
+        emit_json(info)
+    else:
+        write_out("\n".join("%s: %s" % (k, "none" if v is None else v) for k, v in info.items()))
+    return 0
+
+
+COMMANDS = {"add": cmd_add, "find": cmd_find, "list": cmd_list, "show": cmd_show,
+            "update": cmd_update, "forget": cmd_forget, "tags": cmd_tags, "stats": cmd_stats}
+
+
+# ---------------------------------------------------------------- parsing
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        fail(one_line(message))
+
+
+def posint(s):
+    try:
+        v = int(s)
+    except ValueError:
+        v = 0
+    if v < 1:
+        raise argparse.ArgumentTypeError("must be a whole number of 1 or more, got %s" % q(s))
+    return v
+
+
+def nonneg(s):
+    try:
+        v = int(s)
+    except ValueError:
+        v = -1
+    if v < 0:
+        raise argparse.ArgumentTypeError("must be a whole number of 0 or more, got %s" % q(s))
+    return v
+
+
+def build_parser(cmd):
+    p = Parser(prog="memit " + cmd, add_help=False, allow_abbrev=False)
+    p.add_argument("--json", action="store_true")
+    if cmd in ("add", "update", "find", "list"):
+        p.add_argument("--tag", "--tags", "-t", action="append", default=None)
+        p.add_argument("--about", "--subject", default=None)
+    if cmd == "add":
+        p.add_argument("text", nargs="*")
+    elif cmd == "update":
+        p.add_argument("args", nargs="*")
+    elif cmd == "find":
+        p.add_argument("query", nargs="*")
+    elif cmd in ("show", "forget"):
+        p.add_argument("ids", nargs="*")
+    if cmd in ("find", "list"):
+        p.add_argument("--since", default=None)
+        p.add_argument("--limit", "-n", "--count", "--top", type=posint, default=5 if cmd == "find" else 20)
+        p.add_argument("--offset", type=nonneg, default=0)
+    if cmd == "show":
+        p.add_argument("--offset", type=nonneg, default=0)
+    if cmd == "tags":
+        p.add_argument("--offset", type=nonneg, default=0)
+    if cmd in ("find", "list", "show", "tags"):
+        p.add_argument("--max-chars", type=posint, default=None)
+    return p
+
+
+def parse(cmd, rest):
+    p = build_parser(cmd)
+    try:
+        a, extra = p.parse_known_intermixed_args(rest)
+    except TypeError:
+        a, extra = p.parse_known_args(rest)
+    a.cmd = cmd
+    if cmd == "find":
+        # a word such as -tea is a search word, not a flag; searching writes nothing
+        words = [t for t in extra if re.match(r"^-[^-\s]", t)]
+        extra = [t for t in extra if t not in words]
+        a.query = a.query + words
+    if extra:
+        raise Fail(2, "unrecognized argument%s: %s" % ("s" if len(extra) > 1 else "", " ".join(extra)),
+                   retry_without(cmd, rest, extra))
+    return a
+
+
+def retry_without(cmd, rest, extra):
+    if cmd == "list" and len(extra) == 1 and extra[0].isdigit():
+        return "memit list --limit %s" % extra[0]
+    kept = [t for t in rest if t not in extra]
+    try:
+        parse(cmd, kept)
+        if cmd == "add" and not [t for t in kept if not t.startswith("-")]:
+            raise Fail(2, "")
+        return "memit " + cmd + (" " + " ".join(q(t) for t in kept) if kept else "")
+    except Fail:
+        return STATIC_TRY[cmd]
+
+
+def unknown_command(first, rest):
+    close = difflib.get_close_matches(first.lower(), list(ALIASES), n=1, cutoff=0.75)
+    words = " ".join([first] + rest).strip()
+    if first.startswith("-"):
+        fail("unknown option %s before the command" % q(first), "memit --help")
+    if close:
+        canon = ALIASES[close[0]]
+        tail = (" " + " ".join(q(t) for t in rest)) if rest else ""
+        fail("unknown command %s; did you mean %s" % (q(first), close[0]),
+             ("memit %s%s" % (close[0], tail)) if rest or canon in ("tags", "stats", "list")
+             else STATIC_TRY[canon])
+    if not rest and " " not in first:
+        fail("unknown command %s" % q(first), "memit --help")
+    verb = "find" if words.endswith("?") else "add"
+    fail("unknown command %s; to %s a note, name the command first"
+         % (q(first[:40]), "search for" if verb == "find" else "save"),
+         "memit %s %s" % (verb, q(words[:200])))
+
+
+def run(argv):
+    args = list(argv)
+    while args and args[0] == "--json":
+        args = args[1:] + ["--json"]
+    if not args:
+        write_out(MAIN_HELP)
+        return 0
+    first, rest = args[0], args[1:]
+    if first in ("-h", "--help"):
+        write_out(MAIN_HELP)
+        return 0
+    if first == "--version":
+        write_out("memit " + VERSION)
+        return 0
+    if first == "help":
+        sub = ALIASES.get(rest[0].lower()) if rest else None
+        write_out(HELP[sub] if sub else MAIN_HELP)
+        return 0
+    cmd = ALIASES.get(first.lower())
+    if cmd is None:
+        unknown_command(first, rest)
+    head = rest[:rest.index("--")] if "--" in rest else rest
+    if "-h" in head or "--help" in head:
+        write_out(HELP[cmd])
+        return 0
+    try:
+        a = parse(cmd, rest)
+        return COMMANDS[cmd](a)
+    except Fail as f:
+        if f.try_ is None:
+            f.try_ = STATIC_TRY[cmd]
+        raise
+    except sqlite3.Error as e:
+        db_fail(e)
+
+
+def main():
+    for s in (sys.stdout, sys.stderr):
+        try:
+            s.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+    code = 0
+    try:
+        code = run(sys.argv[1:])
+        sys.stdout.flush()
+    except Fail as f:
+        code = f.code
+        sys.stderr.write("error: %s\ntry: %s\n" % (one_line(f.msg), one_line(f.try_ or "memit --help")))
+    except BrokenPipeError:
+        try:
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        except Exception:
+            pass
+        code = 0
+    except KeyboardInterrupt:
+        code = 130
+    except Exception as e:
+        code = 1
+        sys.stderr.write("error: unexpected failure (%s: %s)\ntry: memit --help\n"
+                         % (type(e).__name__, one_line(e)))
+    sys.exit(code)
+
+
+if __name__ == "__main__":
+    main()

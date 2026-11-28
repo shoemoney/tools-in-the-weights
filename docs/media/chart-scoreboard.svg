@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 634" width="800" height="634" role="img" aria-labelledby="t d">
+<title id="t">The third blind test</title><desc id="d">Trained model against stock model with manuals. Right first command: 108 against 102 of 140. No tool call when none was needed: 60 against 48 of 60. Tokens read before the first word: 63 against 5,201.</desc>
+<style>
+text{font-family:system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace}
+.b{font-weight:700}
+@media (prefers-reduced-motion:reduce){.mo{display:none}}
+</style>
+<rect x="1" y="1" width="798" height="632" rx="26" fill="#0e1621" stroke="#243349" stroke-width="2"/>
+<text class="b" x="40" y="60" font-size="36" fill="#e8eef6">The third blind test</text>
+<text x="40" y="98" font-size="26" fill="#9aaec4">200 requests nobody had seen</text>
+<rect x="40" y="122" width="24" height="24" rx="6" fill="#3ddc84"/><text x="74" y="143" font-size="29" fill="#e8eef6">Trained</text><rect x="210" y="122" width="24" height="24" rx="6" fill="#a9bdd6"/><text x="244" y="143" font-size="29" fill="#e8eef6">Stock + manuals</text>
+<text class="" x="40" y="201" font-size="29" fill="#9aaec4">Right first command, of 140</text>
+<rect x="40" y="218" width="560" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="218" width="432.0" height="38" rx="9" fill="#3ddc84"/>
+<text class="b" x="616" y="247" font-size="32" fill="#3ddc84">108</text>
+<rect x="40" y="264" width="560" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="264" width="408.0" height="38" rx="9" fill="#a9bdd6"/>
+<text class="b" x="616" y="293" font-size="32" fill="#a9bdd6">102</text>
+<text class="" x="40" y="351" font-size="29" fill="#9aaec4">No tool call when none was needed, of 60</text>
+<rect x="40" y="368" width="560" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="368" width="560.0" height="38" rx="9" fill="#3ddc84"/>
+<text class="b" x="616" y="397" font-size="32" fill="#3ddc84">60</text>
+<rect x="40" y="414" width="560" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="414" width="448.0" height="38" rx="9" fill="#a9bdd6"/>
+<text class="b" x="616" y="443" font-size="32" fill="#a9bdd6">48</text>
+<text class="" x="40" y="501" font-size="29" fill="#9aaec4">Tokens read before the first word</text>
+<rect x="40" y="518" width="560" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="518" width="6.8" height="38" rx="9" fill="#3ddc84"/>
+<text class="b" x="616" y="547" font-size="32" fill="#3ddc84">63</text>
+<rect x="40" y="564" width="560" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="564" width="560.0" height="38" rx="9" fill="#a9bdd6"/>
+<text class="b" x="616" y="593" font-size="32" fill="#a9bdd6">5,201</text>
+</svg>

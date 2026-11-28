@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1166" width="800" height="1166" role="img" aria-labelledby="t d">
+<title id="t">All three rounds</title><desc id="d">Each round on its own fresh blind test, trained against stock with manuals. Right first command: 69 and 65 of 80, 86 and 73 of 110, 108 and 102 of 140. No needless tool call: 38 and 30 of 40, 45 and 40 of 50, 60 and 48 of 60.</desc>
+<style>
+text{font-family:system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace}
+.b{font-weight:700}
+@media (prefers-reduced-motion:reduce){.mo{display:none}}
+</style>
+<rect x="1" y="1" width="798" height="1164" rx="26" fill="#0e1621" stroke="#243349" stroke-width="2"/>
+<text class="b" x="40" y="60" font-size="36" fill="#e8eef6">All three rounds</text>
+<rect x="40" y="96" width="24" height="24" rx="6" fill="#3ddc84"/><text x="74" y="117" font-size="29" fill="#e8eef6">Trained</text><rect x="210" y="96" width="24" height="24" rx="6" fill="#a9bdd6"/><text x="244" y="117" font-size="29" fill="#e8eef6">Stock + manuals</text>
+<text class="b" x="40" y="186" font-size="32" fill="#e8eef6">Right first command</text><text class="" x="40" y="229" font-size="29" fill="#9aaec4">Round 1  ·  80 requests that need a tool</text>
+<rect x="40" y="246" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="246" width="414.0" height="38" rx="9" fill="#3ddc84"/>
+<text class="b" x="536" y="275" font-size="32" fill="#3ddc84">69 of 80</text>
+<rect x="40" y="292" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="292" width="390.0" height="38" rx="9" fill="#a9bdd6"/>
+<text class="b" x="536" y="321" font-size="32" fill="#a9bdd6">65</text>
+<text class="" x="40" y="379" font-size="29" fill="#9aaec4">Round 2  ·  110 requests that need a tool</text>
+<rect x="40" y="396" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="396" width="375.3" height="38" rx="9" fill="#3ddc84"/>
+<text class="b" x="536" y="425" font-size="32" fill="#3ddc84">86 of 110</text>
+<rect x="40" y="442" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="442" width="318.5" height="38" rx="9" fill="#a9bdd6"/>
+<text class="b" x="536" y="471" font-size="32" fill="#a9bdd6">73</text>
+<text class="" x="40" y="529" font-size="29" fill="#9aaec4">Round 3  ·  140 requests that need a tool</text>
+<rect x="40" y="546" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="546" width="370.3" height="38" rx="9" fill="#3ddc84"/>
+<text class="b" x="536" y="575" font-size="32" fill="#3ddc84">108 of 140</text>
+<rect x="40" y="592" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="592" width="349.7" height="38" rx="9" fill="#a9bdd6"/>
+<text class="b" x="536" y="621" font-size="32" fill="#a9bdd6">102</text><text class="b" x="40" y="694" font-size="32" fill="#e8eef6">No needless tool call</text><text class="" x="40" y="733" font-size="29" fill="#9aaec4">Round 1  ·  40 requests that need none</text>
+<rect x="40" y="750" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="750" width="456.0" height="38" rx="9" fill="#3ddc84"/>
+<text class="b" x="536" y="779" font-size="32" fill="#3ddc84">38 of 40</text>
+<rect x="40" y="796" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="796" width="360.0" height="38" rx="9" fill="#a9bdd6"/>
+<text class="b" x="536" y="825" font-size="32" fill="#a9bdd6">30</text>
+<text class="" x="40" y="883" font-size="29" fill="#9aaec4">Round 2  ·  50 requests that need none</text>
+<rect x="40" y="900" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="900" width="432.0" height="38" rx="9" fill="#3ddc84"/>
+<text class="b" x="536" y="929" font-size="32" fill="#3ddc84">45 of 50</text>
+<rect x="40" y="946" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="946" width="384.0" height="38" rx="9" fill="#a9bdd6"/>
+<text class="b" x="536" y="975" font-size="32" fill="#a9bdd6">40</text>
+<text class="" x="40" y="1033" font-size="29" fill="#9aaec4">Round 3  ·  60 requests that need none</text>
+<rect x="40" y="1050" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="1050" width="480.0" height="38" rx="9" fill="#3ddc84"/>
+<text class="b" x="536" y="1079" font-size="32" fill="#3ddc84">60 of 60</text>
+<rect x="40" y="1096" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="1096" width="384.0" height="38" rx="9" fill="#a9bdd6"/>
+<text class="b" x="536" y="1125" font-size="32" fill="#a9bdd6">48</text>
+</svg>

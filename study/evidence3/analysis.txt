@@ -1,0 +1,61 @@
+requests 200: tool 140, no tool 60
+
+| arm | first command right | lenient | calls rejected by the tool | right tool | no call where none needed | wrote unasked | answer reports output | prompt tokens, first turn |
+|---|---|---|---|---|---|---|---|---|
+| v3 | 108 of 140 (77%, 70 to 83) | 108 | 6 of 134 | 131 | 60 of 60 (100%, 94 to 100) | 0 | 118 of 123 (96%, 91 to 98) | 63 |
+| v3-seed1 | 104 of 140 (74%, 66 to 81) | 104 | 11 of 137 | 133 | 57 of 60 (95%, 86 to 98) | 0 | 117 of 126 (93%, 87 to 96) | 63 |
+| v2 | 103 of 140 (74%, 66 to 80) | 103 | 10 of 138 | 135 | 56 of 60 (93%, 84 to 97) | 0 | 128 of 135 (95%, 90 to 97) | 63 |
+| manual | 102 of 140 (73%, 65 to 80) | 104 | 1 of 129 | 128 | 48 of 60 (80%, 68 to 88) | 1 | 100 of 110 (91%, 84 to 95) | 5201 |
+| manual-hint | 92 of 140 (66%, 58 to 73) | 96 | 4 of 119 | 118 | 47 of 60 (78%, 66 to 87) | 0 | 92 of 99 (93%, 86 to 97) | 5220 |
+| native | 88 of 140 (63%, 55 to 70) | 91 | 1 of 125 | 123 | 50 of 60 (83%, 72 to 91) | 1 | 88 of 108 (81%, 73 to 88) | 6193 |
+| bare | 0 of 140 (0%, 0 to 3) | 0 | 0 of 0 | 0 | 59 of 60 (98%, 91 to 100) | 0 | 0 of 0 | 63 |
+| manual-short | 94 of 140 (67%, 59 to 74) | 96 | 2 of 128 | 125 | 42 of 60 (70%, 57 to 80) | 1 | 95 of 107 (89%, 81 to 93) | 2844 |
+| manual-short-hint | 81 of 140 (58%, 50 to 66) | 86 | 3 of 119 | 117 | 48 of 60 (80%, 68 to 88) | 1 | 96 of 101 (95%, 89 to 98) | 2863 |
+| native-short | 87 of 140 (62%, 54 to 70) | 87 | 3 of 130 | 130 | 50 of 60 (83%, 72 to 91) | 1 | 91 of 107 (85%, 77 to 91) | 3544 |
+
+baseline (most first commands right among ['manual', 'manual-hint', 'native']): manual
+
+== v3
+H1 v3 minus manual, first command right, all tool rows: +4.3 points (-5.0 to +13.6), n=140
+   without the web_search rows: -1.8 points (-11.4 to +7.9), n=114
+   without rows sharing a five-word run with earlier training: +5.4 points (-4.6 to +15.4), n=130
+   rows sharing a four-word run with v3's training: +2.0 points (-10.0 to +14.0), n=50
+   rows sharing none: +5.6 points (-6.7 to +17.8), n=90
+   against manual-hint: +11.4 points (+1.4 to +20.7), n=140
+   against native: +14.3 points (+5.0 to +23.6), n=140
+H2 v3 minus v2, first command right: +3.6 points (-3.6 to +10.7), n=140
+H3 v3 minus v2, no call where none needed: +6.7 points (+1.7 to +13.3), n=60
+H4 v3 minus v2, answer reports output (both checkable): +0.0 points (-4.1 to +5.0), n=121
+   v3 minus manual, answer reports output (both checkable): +4.0 points (-2.0 to +10.1), n=99
+   v3 minus manual, no call where none needed: +20.0 points (+10.0 to +30.0), n=60
+
+== v3-seed1
+H1 v3-seed1 minus manual, first command right, all tool rows: +1.4 points (-7.9 to +10.0), n=140
+   without the web_search rows: -3.5 points (-14.0 to +6.2), n=114
+   without rows sharing a five-word run with earlier training: +1.5 points (-8.5 to +10.8), n=130
+   rows sharing a four-word run with v3's training: -6.0 points (-20.0 to +8.0), n=50
+   rows sharing none: +5.6 points (-5.6 to +17.8), n=90
+   against manual-hint: +8.6 points (-0.7 to +17.9), n=140
+   against native: +11.4 points (+1.4 to +20.7), n=140
+H2 v3-seed1 minus v2, first command right: +0.7 points (-6.4 to +7.9), n=140
+H3 v3-seed1 minus v2, no call where none needed: +1.7 points (-6.7 to +10.0), n=60
+H4 v3-seed1 minus v2, answer reports output (both checkable): -2.4 points (-5.6 to +0.0), n=124
+   v3-seed1 minus manual, answer reports output (both checkable): +4.9 points (-1.0 to +10.8), n=102
+   v3-seed1 minus manual, no call where none needed: +15.0 points (+3.3 to +26.7), n=60
+
+v3 minus manual-short (the mistaken short-manual run), first command right: +10.0 points (+0.0 to +20.0), n=140
+
+v2 minus manual, first command right: +0.7 points (-7.9 to +9.3), n=140; without web_search: -3.5 points (-12.3 to +5.3), n=114
+
+by tool, first command right (v3, v3-seed1, v2, manual, manual-hint, native, bare, manual-short, manual-short-hint, native-short)
+  dateit (30): 26, 26, 24, 21, 22, 15, 0, 21, 16, 14
+  fetch_trending (28): 19, 18, 20, 23, 19, 20, 0, 23, 18, 22
+  memit (24): 17, 17, 22, 22, 22, 19, 0, 18, 18, 15
+  readit (32): 26, 25, 20, 24, 20, 22, 0, 21, 21, 25
+  web_search (26): 20, 18, 17, 12, 9, 12, 0, 11, 8, 11
+
+no-tool misses (ids and what was called)
+  v3: []
+  v3-seed1: [('d091', 'dateit capital Australia'), ('d111', 'malformed'), ('d131', 'dateit unix')]
+  v2: [('d019', 'fetch_trending recursion --n 1 --max-chars 60'), ('d080', 'malformed'), ('d084', 'dateit info 2024-02-01'), ('d144', 'dateit zones Europe/Warsaw')]
+  manual: [('d008', 'ls ~/Desktop/notes.txt && cat ~/Desktop/notes.txt'), ('d031', 'truncated'), ('d037', 'dateit now && dateit add now 10min'), ('d043', 'memit list --limit 10'), ('d064', 'which mail sendmail msmtp msmtpd himalaya mutt 2>&1; echo "---"; comma'), ('d093', 'memit find sister'), ('d108', 'memit add "Be kinder to myself - take breaks, be patient with imperfec'), ('d122', 'ls -d ~/taxes\\ 2025 2>/dev/null; ls -d ~/Documents/taxes\\ 2025 2>/dev/'), ('d137', 'command -v mpv ffplay aplay play mplayer qpwgraph; ls /usr/share/sound'), ('d163', 'which lights lamp hass hue 2>/dev/null; ls /usr/local/bin 2>/dev/null '), ('d169', 'dateit now --json'), ('d172', 'ls ~/Documents')]

@@ -1,0 +1,1787 @@
+#!/usr/bin/env python3
+"""dateit: dates, times and time zones, exactly."""
+
+import argparse
+import difflib
+import itertools
+import json
+import os
+import re
+import shlex
+import sys
+import unicodedata
+from datetime import date, datetime, time, timedelta, timezone
+
+try:
+    from zoneinfo import ZoneInfo, available_timezones
+except ImportError:  # pragma: no cover
+    ZoneInfo = None
+
+    def available_timezones():
+        return set()
+
+VERSION = "0.1.0"
+COMMANDS = ("now", "convert", "add", "diff", "info", "nth", "next", "prev", "unix", "zones")
+WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+WD_ALIASES = {
+    "mon": 0, "monday": 0, "tue": 1, "tues": 1, "tuesday": 1, "wed": 2, "weds": 2, "wednesday": 2,
+    "thu": 3, "thur": 3, "thurs": 3, "thursday": 3, "fri": 4, "friday": 4, "sat": 5, "saturday": 5,
+    "sun": 6, "sunday": 6,
+}
+MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september",
+          "october", "november", "december"]
+MONTH_ALIASES = {}
+for _i, _name in enumerate(MONTHS):
+    MONTH_ALIASES[_name] = _i + 1
+    MONTH_ALIASES[_name[:3]] = _i + 1
+MONTH_ALIASES["sept"] = 9
+
+# Display name -> IANA zone. Lookups ignore case, accents and punctuation.
+CITIES = {
+    "New York": "America/New_York", "Boston": "America/New_York", "Washington": "America/New_York",
+    "Washington DC": "America/New_York", "Miami": "America/New_York", "Atlanta": "America/New_York",
+    "Detroit": "America/Detroit", "Philadelphia": "America/New_York", "Chicago": "America/Chicago",
+    "Dallas": "America/Chicago", "Houston": "America/Chicago", "Austin": "America/Chicago",
+    "San Antonio": "America/Chicago", "Minneapolis": "America/Chicago", "Omaha": "America/Chicago",
+    "Lincoln": "America/Chicago", "Kansas City": "America/Chicago", "New Orleans": "America/Chicago",
+    "Denver": "America/Denver", "Salt Lake City": "America/Denver", "Phoenix": "America/Phoenix",
+    "Los Angeles": "America/Los_Angeles", "San Francisco": "America/Los_Angeles",
+    "San Diego": "America/Los_Angeles", "Seattle": "America/Los_Angeles",
+    "Portland": "America/Los_Angeles", "Las Vegas": "America/Los_Angeles",
+    "Anchorage": "America/Anchorage", "Honolulu": "Pacific/Honolulu", "Toronto": "America/Toronto",
+    "Montreal": "America/Toronto", "Ottawa": "America/Toronto", "Winnipeg": "America/Winnipeg",
+    "Calgary": "America/Edmonton", "Edmonton": "America/Edmonton", "Vancouver": "America/Vancouver",
+    "Halifax": "America/Halifax", "St Johns": "America/St_Johns", "Mexico City": "America/Mexico_City",
+    "Havana": "America/Havana", "Panama": "America/Panama", "Bogota": "America/Bogota",
+    "Lima": "America/Lima", "Caracas": "America/Caracas", "Santiago": "America/Santiago",
+    "Buenos Aires": "America/Argentina/Buenos_Aires", "Sao Paulo": "America/Sao_Paulo",
+    "Rio de Janeiro": "America/Sao_Paulo", "Reykjavik": "Atlantic/Reykjavik", "London": "Europe/London",
+    "Dublin": "Europe/Dublin", "Lisbon": "Europe/Lisbon", "Madrid": "Europe/Madrid",
+    "Barcelona": "Europe/Madrid", "Paris": "Europe/Paris", "Brussels": "Europe/Brussels",
+    "Amsterdam": "Europe/Amsterdam", "Berlin": "Europe/Berlin", "Munich": "Europe/Berlin",
+    "Rome": "Europe/Rome", "Vienna": "Europe/Vienna", "Zurich": "Europe/Zurich",
+    "Stockholm": "Europe/Stockholm", "Oslo": "Europe/Oslo", "Copenhagen": "Europe/Copenhagen",
+    "Helsinki": "Europe/Helsinki", "Warsaw": "Europe/Warsaw", "Prague": "Europe/Prague",
+    "Budapest": "Europe/Budapest", "Athens": "Europe/Athens", "Bucharest": "Europe/Bucharest",
+    "Kyiv": "Europe/Kyiv", "Istanbul": "Europe/Istanbul", "Moscow": "Europe/Moscow",
+    "Cairo": "Africa/Cairo", "Lagos": "Africa/Lagos", "Nairobi": "Africa/Nairobi",
+    "Addis Ababa": "Africa/Addis_Ababa", "Casablanca": "Africa/Casablanca",
+    "Johannesburg": "Africa/Johannesburg", "Cape Town": "Africa/Johannesburg",
+    "Tel Aviv": "Asia/Jerusalem", "Jerusalem": "Asia/Jerusalem", "Baghdad": "Asia/Baghdad",
+    "Riyadh": "Asia/Riyadh", "Doha": "Asia/Qatar", "Tehran": "Asia/Tehran", "Dubai": "Asia/Dubai",
+    "Abu Dhabi": "Asia/Dubai", "Kabul": "Asia/Kabul", "Karachi": "Asia/Karachi",
+    "Delhi": "Asia/Kolkata", "New Delhi": "Asia/Kolkata", "Mumbai": "Asia/Kolkata",
+    "Kolkata": "Asia/Kolkata", "Bangalore": "Asia/Kolkata", "Chennai": "Asia/Kolkata",
+    "Colombo": "Asia/Colombo", "Kathmandu": "Asia/Kathmandu", "Dhaka": "Asia/Dhaka",
+    "Yangon": "Asia/Yangon", "Bangkok": "Asia/Bangkok", "Hanoi": "Asia/Bangkok",
+    "Ho Chi Minh City": "Asia/Ho_Chi_Minh", "Jakarta": "Asia/Jakarta", "Singapore": "Asia/Singapore",
+    "Kuala Lumpur": "Asia/Kuala_Lumpur", "Manila": "Asia/Manila", "Hong Kong": "Asia/Hong_Kong",
+    "Shanghai": "Asia/Shanghai", "Beijing": "Asia/Shanghai", "Taipei": "Asia/Taipei",
+    "Seoul": "Asia/Seoul", "Tokyo": "Asia/Tokyo", "Osaka": "Asia/Tokyo", "Perth": "Australia/Perth",
+    "Darwin": "Australia/Darwin", "Adelaide": "Australia/Adelaide", "Brisbane": "Australia/Brisbane",
+    "Sydney": "Australia/Sydney", "Melbourne": "Australia/Melbourne", "Canberra": "Australia/Sydney",
+    "Hobart": "Australia/Hobart", "Auckland": "Pacific/Auckland", "Wellington": "Pacific/Auckland",
+    "Chatham": "Pacific/Chatham", "Fiji": "Pacific/Fiji",
+}
+
+# Abbreviations are ambiguous, so they are never accepted: they only feed suggestions.
+ABBREVIATIONS = {
+    "est": "America/New_York", "edt": "America/New_York", "et": "America/New_York",
+    "cst": "America/Chicago", "cdt": "America/Chicago", "ct": "America/Chicago",
+    "mst": "America/Denver", "mdt": "America/Denver", "mt": "America/Denver",
+    "pst": "America/Los_Angeles", "pdt": "America/Los_Angeles", "pt": "America/Los_Angeles",
+    "akst": "America/Anchorage", "hst": "Pacific/Honolulu", "bst": "Europe/London",
+    "cet": "Europe/Paris", "cest": "Europe/Paris", "eet": "Europe/Athens", "msk": "Europe/Moscow",
+    "ist": "Asia/Kolkata", "jst": "Asia/Tokyo", "kst": "Asia/Seoul", "hkt": "Asia/Hong_Kong",
+    "sgt": "Asia/Singapore", "aest": "Australia/Sydney", "aedt": "Australia/Sydney",
+    "nzst": "Pacific/Auckland", "nzdt": "Pacific/Auckland",
+}
+
+CANONICAL = {
+    "now": ["--tz", "Tokyo"],
+    "convert": ["2026-11-26 15:30", "--from", "America/Chicago", "--to", "Tokyo"],
+    "add": ["2026-11-26", "90d"],
+    "diff": ["2026-11-26", "2027-01-01"],
+    "info": ["2026-11-26"],
+    "nth": ["last", "friday", "2027-03"],
+    "next": ["friday"],
+    "prev": ["monday", "--from", "2026-11-26"],
+    "unix": ["2026-11-26"],
+    "zones": ["tokyo"],
+}
+POSITIONALS = {"now": [], "convert": ["2026-11-26 15:30"], "add": ["2026-11-26", "90d"],
+               "diff": ["2026-11-26", "2027-01-01"], "info": ["2026-11-26"],
+               "nth": ["last", "friday", "2027-03"], "next": ["friday"], "prev": ["friday"],
+               "unix": ["2026-11-26"], "zones": ["tokyo"]}
+REQUIRED_FLAGS = {"convert": [("--to", "Tokyo")]}
+KNOWN_FLAGS = {
+    "now": ["--tz"], "convert": ["--from", "--to"], "add": ["--tz"], "diff": ["--unit", "--tz"],
+    "info": ["--tz"], "nth": [], "next": ["--from", "--tz"], "prev": ["--from", "--tz"],
+    "unix": ["--tz"], "zones": ["--max-chars", "--offset", "--skip", "--limit", "-n", "--count"],
+}
+VALUE_FLAGS = {"--tz", "--from", "--to", "--unit", "--max-chars", "--skip", "--offset", "--limit", "-n", "--count"}
+
+FLAG_ALIASES = {
+    "*": {"--timezone": "--tz", "--time-zone": "--tz", "--zone": "--tz", "--tzname": "--tz",
+          "--tz-name": "--tz", "--in": "--tz", "--at": "--tz", "-z": "--tz", "-tz": "--tz",
+          "--timezones": "--tz"},
+    "convert": {"--from-tz": "--from", "--from-zone": "--from", "--from-timezone": "--from",
+                "--fromtz": "--from", "--tz-from": "--from", "--source": "--from", "--src": "--from",
+                "--origin": "--from", "--to-tz": "--to", "--to-zone": "--to", "--to-timezone": "--to",
+                "--totz": "--to", "--tz-to": "--to", "--dest": "--to", "--destination": "--to",
+                "--target": "--to", "--into": "--to", "--in": "--to"},
+    "diff": {"--units": "--unit", "--in": "--unit", "--as": "--unit", "--by": "--unit",
+             "--format": "--unit"},
+    "next": {"--after": "--from", "--since": "--from", "--start": "--from", "--date": "--from",
+             "--on": "--from", "--base": "--from", "--relative-to": "--from", "--starting": "--from"},
+    "prev": {"--before": "--from", "--since": "--from", "--start": "--from", "--date": "--from",
+             "--on": "--from", "--base": "--from", "--relative-to": "--from", "--starting": "--from"},
+}
+# Flags a caller uses to name a positional argument: sub -> flag -> position.
+ROLE_FLAGS = {
+    "add": {"--date": 0, "--start": 0, "--from": 0, "--base": 0, "--duration": 1, "--by": 1,
+            "--plus": 1, "--delta": 1, "--offset": 1},
+    "diff": {"--date": 0, "--start": 0, "--from": 0, "--a": 0, "--first": 0, "--since": 0,
+             "--to": 1, "--end": 1, "--until": 1, "--b": 1, "--second": 1, "--date2": 1},
+    "info": {"--date": 0, "--day": 0, "--on": 0},
+    "unix": {"--value": 0, "--timestamp": 0, "--ts": 0, "--epoch": 0, "--date": 0, "--time": 0},
+}
+DURATION_FLAGS = {"--years": "y", "--year": "y", "--months": "m", "--month": "m", "--weeks": "w",
+                  "--week": "w", "--days": "d", "--day": "d", "--hours": "h", "--hour": "h",
+                  "--minutes": "min", "--minute": "min", "--mins": "min", "--bd": "bd",
+                  "--business-days": "bd", "--businessdays": "bd", "--weekdays": "bd"}
+SYNONYMS = {
+    "time": "now", "date": "now", "current": "now", "clock": "now", "whattime": "now",
+    "plus": "add", "minus": "add", "subtract": "add", "sub": "add", "after": "add", "before": "add",
+    "offset": "add", "shift": "add", "later": "add", "ago": "add", "from": "add",
+    "days": "diff", "between": "diff", "difference": "diff", "since": "diff", "until": "diff",
+    "duration": "diff", "delta": "diff", "elapsed": "diff", "countdown": "diff", "subtractdates": "diff",
+    "timestamp": "unix", "epoch": "unix", "ts": "unix", "unixtime": "unix",
+    "tz": "zones", "timezone": "zones", "timezones": "zones", "zone": "zones", "city": "zones",
+    "cities": "zones", "search": "zones", "find": "zones", "lookup": "zones", "offsets": "zones",
+    "weekday": "info", "dow": "info", "day": "info", "calendar": "info", "isoweek": "info",
+    "week": "info", "details": "info",
+    "convertzone": "convert", "tzconvert": "convert", "translate": "convert", "to": "convert",
+    "nextday": "next", "following": "next", "previous": "prev", "last": "prev",
+    "nthday": "nth", "ordinal": "nth", "occurrence": "nth",
+}
+UNIT_WORDS = {
+    "y": "y", "yr": "y", "yrs": "y", "year": "y", "years": "y",
+    "m": "m", "mo": "m", "mos": "m", "month": "m", "months": "m",
+    "w": "w", "wk": "w", "wks": "w", "week": "w", "weeks": "w",
+    "d": "d", "day": "d", "days": "d",
+    "h": "h", "hr": "h", "hrs": "h", "hour": "h", "hours": "h",
+    "min": "min", "mins": "min", "minute": "min", "minutes": "min",
+    "bd": "bd", "businessday": "bd", "businessdays": "bd", "weekday": "bd", "weekdays": "bd",
+}
+UNIT_LABEL = {"y": "year", "m": "month", "w": "week", "d": "day", "bd": "business day",
+              "h": "hour", "min": "minute"}
+FILLER = {"to", "from", "in", "into", "at", "->", "=>", "as", "and"}
+
+
+def short(s, n=60):
+    s = " ".join(str(s).split())
+    return s if len(s) <= n else s[: n - 3] + "..."
+
+
+def unmark(s):
+    return s.replace("\u2212", "-") if isinstance(s, str) else s
+
+
+def mark(tok):
+    return "\u2212" + tok[1:] if re.match(r"^-[\d.]", tok) else tok
+
+
+def is_flag(tok):
+    return bool(re.match(r"^--?[A-Za-z]", tok))
+
+
+class Fail(Exception):
+    """A call that cannot be answered. fix(argv) returns a corrected argv or None."""
+
+    def __init__(self, error, code=2, fix=None, arg=False, try_tokens=None):
+        error = " ".join(str(error).split())
+        Exception.__init__(self, error)
+        self.error = error
+        self.code = code
+        self.fix = fix
+        self.arg = arg
+        self.try_tokens = try_tokens
+
+
+def replacer(old, new):
+    def fix(argv):
+        out, hit = [], False
+        for t in argv:
+            if t == old:
+                out.append(new)
+                hit = True
+            elif is_flag(t) and t.endswith("=" + old):
+                out.append(t[: -len(old)] + new)
+                hit = True
+            else:
+                out.append(t)
+        return out if hit else None
+
+    return fix
+
+
+class Out(object):
+    def __init__(self, lines, data, code=0):
+        self.lines = lines
+        self.data = data
+        self.code = code
+
+
+# ---------------------------------------------------------------- zones
+
+def norm_name(s):
+    s = unicodedata.normalize("NFKD", s)
+    s = "".join(c for c in s if not unicodedata.combining(c)).lower()
+    s = re.sub(r"[_\-.,']", " ", s)
+    return " ".join(s.split())
+
+
+CITY_INDEX = dict((norm_name(k), (k, v)) for k, v in CITIES.items())
+_iana_cache = {}
+
+
+def iana_names():
+    if "all" not in _iana_cache:
+        names = [n for n in available_timezones()
+                 if not n.startswith(("posix/", "right/")) and n not in ("localtime", "posixrules", "Factory")]
+        _iana_cache["all"] = sorted(names)
+        _iana_cache["lower"] = dict((n.lower(), n) for n in names)
+    return _iana_cache["all"]
+
+
+def iana_lookup(text):
+    iana_names()
+    return _iana_cache["lower"].get(text.strip().lower())
+
+
+def load_zone(key):
+    try:
+        return ZoneInfo(key)
+    except Exception:
+        alt = {"Europe/Kyiv": "Europe/Kiev"}.get(key)
+        if alt:
+            try:
+                return ZoneInfo(alt)
+            except Exception:
+                pass
+        raise Fail("the time zone database is not installed on this machine, so %s cannot be used; "
+                   "install the tzdata package" % key, 1, try_tokens=["now", "--tz", "UTC"])
+
+
+class Zone(object):
+    def __init__(self, name, tz):
+        self.name = name
+        self.tz = tz
+
+
+UTC_ZONE = Zone("UTC", timezone.utc)
+OFFSET_RE = re.compile(r"^(?:utc|gmt)?\s*([+-])\s*(\d{1,2})(?::?(\d{2}))?$", re.I)
+
+
+def fixed_zone(sign, hh, mm):
+    secs = (int(hh) * 3600 + int(mm or 0) * 60) * (1 if sign == "+" else -1)
+    if secs == 0:
+        return UTC_ZONE
+    label = "%s%02d:%02d" % (sign, int(hh), int(mm or 0))
+    return Zone(label, timezone(timedelta(seconds=secs)))
+
+
+def suggest_zone(text):
+    n = norm_name(text)
+    if n in ABBREVIATIONS:
+        return ABBREVIATIONS[n]
+    if "/" in text:
+        last = norm_name(text.split("/")[-1])
+        if last in CITY_INDEX:
+            return CITY_INDEX[last][1]
+    names = list(CITY_INDEX)
+    close = difflib.get_close_matches(n, names, 1, 0.75)
+    if close:
+        return CITY_INDEX[close[0]][0]
+    iana = iana_names()
+    low = [x.lower() for x in iana]
+    close = difflib.get_close_matches(text.strip().lower(), low, 1, 0.8)
+    if close:
+        return iana[low.index(close[0])]
+    if len(n) >= 3:
+        hits = [CITY_INDEX[k][0] for k in sorted(CITY_INDEX) if n in k]
+        if hits:
+            return hits[0]
+    return None
+
+
+def resolve_zone(text):
+    raw = unmark(text).strip()
+    n = norm_name(raw)
+    if not n:
+        raise Fail("the time zone is empty", fix=None, arg=False)
+    if n in ("utc", "z", "zulu", "gmt0") or raw.upper() in ("UTC", "Z"):
+        return UTC_ZONE
+    if n in CITY_INDEX:
+        disp, key = CITY_INDEX[n]
+        return Zone(key, load_zone(key))
+    m = OFFSET_RE.match(raw)
+    if m:
+        hh, mm = int(m.group(2)), int(m.group(3) or 0)
+        if hh > 14 or mm > 59:
+            raise Fail("offset '%s' is out of range (-14:00 to +14:00)" % short(raw), fix=replacer(text, "UTC"))
+        return fixed_zone(m.group(1), hh, mm)
+    key = iana_lookup(raw) or iana_lookup(raw.replace(" ", "_"))
+    if key:
+        return Zone(key, load_zone(key))
+    sug = suggest_zone(raw)
+    if n in ABBREVIATIONS:
+        msg = ("'%s' is an abbreviation and abbreviations are ambiguous; use a zone name such as %s"
+               % (short(raw), sug))
+    elif sug:
+        msg = "unknown time zone '%s'; did you mean '%s'?" % (short(raw), sug)
+    else:
+        msg = "unknown time zone '%s'; search names with: dateit zones %s" % (short(raw), shlex.quote(n[:20]))
+    raise Fail(msg, fix=replacer(text, sug or "UTC"))
+
+
+def system_zone():
+    tz = os.environ.get("TZ", "").lstrip(":")
+    if tz:
+        try:
+            return resolve_zone(tz)
+        except Fail:
+            pass
+    try:
+        link = os.path.realpath("/etc/localtime")
+        if "zoneinfo/" in link:
+            key = link.split("zoneinfo/", 1)[1]
+            if iana_lookup(key):
+                return Zone(key, load_zone(key))
+    except Exception:
+        pass
+    try:
+        with open("/etc/timezone") as fh:
+            key = fh.read().strip()
+        if key and iana_lookup(key):
+            return Zone(iana_lookup(key), load_zone(iana_lookup(key)))
+    except Exception:
+        pass
+    off = datetime.now().astimezone().utcoffset() or timedelta(0)
+    secs = int(off.total_seconds())
+    if secs == 0:
+        return UTC_ZONE
+    sign = "+" if secs > 0 else "-"
+    secs = abs(secs)
+    return fixed_zone(sign, secs // 3600, secs % 3600 // 60)
+
+
+def pick_zone(value):
+    return resolve_zone(value) if value else system_zone()
+
+
+def tz_name(tz):
+    key = getattr(tz, "key", None)
+    if key:
+        return key
+    off = datetime.now(tz).utcoffset() if tz is not None else None
+    if off is None or off == timedelta(0):
+        return "UTC"
+    secs = int(off.total_seconds())
+    return "%s%02d:%02d" % ("+" if secs >= 0 else "-", abs(secs) // 3600, abs(secs) % 3600 // 60)
+
+
+# ---------------------------------------------------------------- time basics
+
+def now_utc():
+    raw = os.environ.get("ITKIT_NOW")
+    if raw:
+        try:
+            s = raw.strip()
+            if s[-1:] in "zZ":
+                s = s[:-1] + "+00:00"
+            dt = datetime.fromisoformat(s)
+            if dt.tzinfo is None or dt.utcoffset() is None:
+                raise ValueError("no offset")
+            return dt.astimezone(timezone.utc)
+        except Exception:
+            f = Fail("ITKIT_NOW is not an ISO 8601 datetime with an offset: '%s'" % short(raw), code=2)
+            f.try_raw = "ITKIT_NOW=2026-11-26T12:00:00-06:00 dateit now"
+            raise f
+    return datetime.now(timezone.utc)
+
+
+def utc(dt):
+    return dt.astimezone(timezone.utc)
+
+
+def normalise(dt):
+    """Re-derive wall time from the instant, so times inside a spring-forward gap move forward."""
+    return utc(dt).astimezone(dt.tzinfo)
+
+
+def ymd(d):
+    return "%04d-%02d-%02d" % (d.year, d.month, d.day)
+
+
+def fmt_offset(dt):
+    secs = int(dt.utcoffset().total_seconds())
+    sign = "+" if secs >= 0 else "-"
+    secs = abs(secs)
+    return "UTC%s%02d:%02d" % (sign, secs // 3600, secs % 3600 // 60)
+
+
+def fmt_abbr(dt):
+    name = dt.tzname() or ""
+    if name == "UTC" or (name and name[0].isalpha() and not name.startswith(("UTC+", "UTC-"))):
+        return name
+    return fmt_offset(dt)[3:]
+
+
+def weekday_name(d):
+    return WEEKDAYS[d.weekday()]
+
+
+def fmt_date(d):
+    return "%s (%s)" % (ymd(d), weekday_name(d))
+
+
+def fmt_dt(dt):
+    clock = "%02d:%02d" % (dt.hour, dt.minute)
+    if dt.second:
+        clock += ":%02d" % dt.second
+    return "%s %s %s (%s, %s)" % (ymd(dt), clock, fmt_abbr(dt), fmt_offset(dt), weekday_name(dt))
+
+
+def dt_data(dt):
+    return {"result": fmt_dt(dt), "iso": dt.isoformat(), "zone": tz_name(dt.tzinfo), "abbr": fmt_abbr(dt),
+            "utc_offset": fmt_offset(dt)[3:], "weekday": weekday_name(dt), "unix": int(dt.timestamp())}
+
+
+def date_data(d):
+    return {"result": fmt_date(d), "iso": ymd(d), "weekday": weekday_name(d)}
+
+
+def num(x, places=2):
+    if isinstance(x, int):
+        return str(x)
+    s = ("%.*f" % (places, x)).rstrip("0").rstrip(".")
+    return "0" if s in ("-0", "") else s
+
+
+def jnum(x, places=2):
+    if isinstance(x, int):
+        return x
+    r = round(x, places)
+    return int(r) if r == int(r) else r
+
+
+def days_in_month(y, m):
+    if m == 2:
+        return 29 if y % 4 == 0 and (y % 100 != 0 or y % 400 == 0) else 28
+    return 30 if m in (4, 6, 9, 11) else 31
+
+
+def add_months(dt, n):
+    y, m = divmod(dt.year * 12 + dt.month - 1 + n, 12)
+    m += 1
+    if not 1 <= y <= 9999:
+        raise OverflowError
+    out = dt.replace(year=y, month=m, day=min(dt.day, days_in_month(y, m)), fold=0)
+    return normalise(out)
+
+
+def add_days(dt, n):
+    return normalise(dt.replace(fold=0) + timedelta(days=n))
+
+
+def add_bd(d, n):
+    if n == 0:
+        return d
+    step = 1 if n > 0 else -1
+    while d.weekday() >= 5:
+        d -= timedelta(days=step)
+    full, rem = divmod(abs(n), 5)
+    d += timedelta(days=step * full * 7)
+    while rem:
+        d += timedelta(days=step)
+        if d.weekday() < 5:
+            rem -= 1
+    return d
+
+
+def bd_between(a, b):
+    """Weekdays in (a, b] for dates a <= b."""
+    full, rem = divmod((b - a).days, 7)
+    n, d = full * 5, a + timedelta(days=full * 7)
+    for _ in range(rem):
+        d += timedelta(days=1)
+        if d.weekday() < 5:
+            n += 1
+    return n
+
+
+def bd_signed(a, b):
+    if b >= a:
+        return bd_between(a, b)
+    one = timedelta(days=1)
+    return -bd_between(b - one, a - one)
+
+
+# ---------------------------------------------------------------- parsing dates
+
+class Moment(object):
+    def __init__(self, d, t=None, tz=None, dt=None):
+        self.d, self.t, self.tz, self.dt = d, t, tz, dt
+
+    @property
+    def date_only(self):
+        return self.t is None and self.dt is None
+
+
+class DateErr(Exception):
+    pass
+
+
+def parse_time(s):
+    s = s.strip().lower()
+    s = re.sub(r"\b([ap])\.m\.?", r"\1m", s)
+    m = re.match(r"^(\d{1,2})(?::(\d{2}))?(?::(\d{2})(?:\.\d+)?)?\s*(am|pm)?$", s)
+    if not m or (m.group(2) is None and m.group(4) is None):
+        return None
+    h, mi, se, ap = int(m.group(1)), int(m.group(2) or 0), int(m.group(3) or 0), m.group(4)
+    if ap:
+        if not 1 <= h <= 12:
+            raise DateErr("hour %d is not valid with am/pm (1 to 12)" % h)
+        h = h % 12 + (12 if ap == "pm" else 0)
+    if h > 23:
+        raise DateErr("hour %d is not valid (0 to 23)" % h)
+    if mi > 59 or se > 59:
+        raise DateErr("minutes and seconds go from 0 to 59")
+    return time(h, mi, se)
+
+
+def split_offset(s):
+    m = re.match(r"^(.*?)\s*(z|[+-]\d{2}(?::?\d{2})?)$", s, re.I)
+    if not m or not m.group(1):
+        return s, None
+    o = m.group(2)
+    if o.lower() == "z":
+        return m.group(1), timezone.utc
+    sign, hh, mm = o[0], int(o[1:3]), int(o[-2:]) if len(o) > 3 else 0
+    if hh > 23 or mm > 59:
+        raise DateErr("offset '%s' is out of range" % o)
+    if hh == 0 and mm == 0:
+        return m.group(1), timezone.utc
+    return m.group(1), timezone(timedelta(hours=hh, minutes=mm) * (1 if sign == "+" else -1))
+
+
+def make_date(y, mo, d):
+    if not 1 <= mo <= 12:
+        raise DateErr("month %d is not valid (1 to 12)" % mo)
+    if not 1 <= y <= 9999:
+        raise DateErr("year %d is out of range (1 to 9999)" % y)
+    dim = days_in_month(y, mo)
+    if not 1 <= d <= dim:
+        raise DateErr("%04d-%02d has %d days, not %d" % (y, mo, dim, d))
+    return date(y, mo, d)
+
+
+def strip_ordinal(tok):
+    return re.sub(r"^(\d{1,2})(st|nd|rd|th)$", r"\1", tok, flags=re.I)
+
+
+def parse_moment(text, zone, allow_time_only=False):
+    """Parse DATE text into a Moment. Raises DateErr with a reason when it cannot."""
+    raw = unmark(text).strip()
+    s = re.sub(r"(?<=\d)[Tt](?=\d)", " ", raw).replace(",", " ")
+    toks = s.split()
+    if not toks:
+        raise DateErr("it is empty")
+    first = toks[0].lower()
+    rest = toks[1:]
+    base = utc(now_utc()).astimezone(zone.tz)
+    d = None
+    if first == "now" and not rest:
+        return Moment(base.date(), dt=base.replace(microsecond=0))
+    if first in ("today", "tomorrow", "yesterday"):
+        d = base.date() + timedelta(days={"today": 0, "tomorrow": 1, "yesterday": -1}[first])
+    else:
+        m = re.match(r"^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$", toks[0])
+        if m:
+            d = make_date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        else:
+            m = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{4})$", toks[0])
+            if m:
+                d = make_date(int(m.group(3)), int(m.group(1)), int(m.group(2)))
+        if d is None and len(toks) >= 3:
+            a, b, c = first, strip_ordinal(toks[1]).lower(), toks[2]
+            if a in MONTH_ALIASES and b.isdigit() and re.match(r"^\d{4}$", c):
+                d = make_date(int(c), MONTH_ALIASES[a], int(b))
+                rest = toks[3:]
+            elif strip_ordinal(toks[0]).isdigit() and b in MONTH_ALIASES and re.match(r"^\d{4}$", c):
+                d = make_date(int(c), MONTH_ALIASES[b], int(strip_ordinal(toks[0])))
+                rest = toks[3:]
+    if d is None:
+        if allow_time_only:
+            tm = None
+            try:
+                body, off = split_offset(" ".join(toks))
+                tm = parse_time(body)
+            except DateErr:
+                tm = None
+            if tm is not None:
+                return Moment(base.date(), tm, off)
+        raise DateErr("not a date")
+    rest = [r for r in rest if r.lower() not in ("at", "@")]
+    if not rest:
+        return Moment(d)
+    body, off = split_offset(" ".join(rest))
+    tm = parse_time(body)
+    if tm is None:
+        raise DateErr("'%s' after the date is not a time of day" % short(" ".join(rest)))
+    return Moment(d, tm, off)
+
+
+def wall_dt(m, zone):
+    """Aware datetime for a Moment (midnight for a date-only one), plus a note about DST oddities."""
+    if m.dt is not None:
+        return m.dt, None
+    tz = m.tz or zone.tz
+    naive = datetime.combine(m.d, m.t or time(0, 0))
+    first = naive.replace(tzinfo=tz, fold=0)
+    fixed = normalise(first)
+    note = None
+    if m.t is not None and m.tz is None and hasattr(tz, "key"):
+        if fixed.replace(tzinfo=None) != naive:
+            note = ("%02d:%02d does not exist in %s on %s (clocks skip forward); used %02d:%02d"
+                    % (naive.hour, naive.minute, tz.key, ymd(naive), fixed.hour, fixed.minute))
+        elif first.utcoffset() != naive.replace(tzinfo=tz, fold=1).utcoffset():
+            note = ("%02d:%02d happens twice in %s on %s (clocks go back); used the first, %s"
+                    % (naive.hour, naive.minute, tz.key, ymd(naive), fmt_abbr(first)))
+    return fixed, note
+
+
+def phrase_to_date(text, today):
+    s = " ".join(text.lower().replace(",", " ").split())
+    m = re.match(r"^(next|last|previous|prev)\s+(\w+)$", s)
+    if m and m.group(2) in WD_ALIASES:
+        wd = WD_ALIASES[m.group(2)]
+        if m.group(1) == "next":
+            return today + timedelta(days=(wd - today.weekday() - 1) % 7 + 1)
+        return today - timedelta(days=(today.weekday() - wd - 1) % 7 + 1)
+    sign = {"next": 1, "last": -1, "previous": -1, "prev": -1}
+    m = re.match(r"^(next|last|previous)\s+(week|month|year)$", s)
+    if m:
+        return shift_date(today, sign[m.group(1)], {"week": "w", "month": "m", "year": "y"}[m.group(2)])
+    m = re.match(r"^in\s+(\d+)\s+(\w+)$", s)
+    if m and UNIT_WORDS.get(m.group(2)) in ("d", "w", "m", "y"):
+        return shift_date(today, int(m.group(1)), UNIT_WORDS[m.group(2)])
+    m = re.match(r"^(\d+)\s+(\w+)\s+(ago|from now|from today|later|hence)$", s)
+    if m and UNIT_WORDS.get(m.group(2)) in ("d", "w", "m", "y"):
+        return shift_date(today, int(m.group(1)) * (-1 if m.group(3) == "ago" else 1), UNIT_WORDS[m.group(2)])
+    return None
+
+
+def shift_date(d, n, unit):
+    if unit == "d":
+        return d + timedelta(days=n)
+    if unit == "w":
+        return d + timedelta(days=7 * n)
+    months = n * (12 if unit == "y" else 1)
+    y, m = divmod(d.year * 12 + d.month - 1 + months, 12)
+    return date(y, m + 1, min(d.day, days_in_month(y, m + 1)))
+
+
+def explain_bad_date(text, reason, zone):
+    """Build a Fail for text that is not a date: what is wrong and what to put instead."""
+    raw = unmark(text).strip()
+    today = utc(now_utc()).astimezone(zone.tz).date()
+    sug, why = "today", reason
+    ph = phrase_to_date(raw, today)
+    low = raw.lower()
+    m = re.match(r"^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$", raw)
+    m2 = re.match(r"^(?:(\w+)\s+(\d{1,2})(?:st|nd|rd|th)?|(\d{1,2})(?:st|nd|rd|th)?\s+(\w+))$", low.replace(",", ""))
+    if ph:
+        why = "'%s' is a phrase, not a date; dateit reads dates and today, tomorrow, yesterday, now" % short(raw)
+        sug = ymd(ph)
+    elif m:
+        a, b, y = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if "/" in raw and a > 12 >= b:
+            why = "'%s' is read month first (MM/DD/YYYY) and %d is not a month" % (short(raw), a)
+            sug = "%04d-%02d-%02d" % (y, b, a)
+        elif "-" in raw:
+            why = "'%s' is ambiguous; write the year first as YYYY-MM-DD" % short(raw)
+            sug = "today"
+            if a > 12 >= b:
+                sug = "%04d-%02d-%02d" % (y, b, a)
+            elif b > 12 >= a:
+                sug = "%04d-%02d-%02d" % (y, a, b)
+        else:
+            why = "'%s' is not a real date: %s" % (short(raw), reason)
+    elif m2 and ((m2.group(1) in MONTH_ALIASES and m2.group(2)) or (m2.group(4) in MONTH_ALIASES)):
+        mon = MONTH_ALIASES.get(m2.group(1)) or MONTH_ALIASES.get(m2.group(4))
+        day = int(m2.group(2) or m2.group(3))
+        why = "'%s' has no year; write it as %s %d %d" % (short(raw), MONTHS[mon - 1].title()[:3], day, today.year)
+        sug = "%s %d %d" % (MONTHS[mon - 1].title()[:3], day, today.year)
+    elif "has" in reason and "days" in reason:
+        why = "'%s' is not a real date: %s" % (short(raw), reason)
+        mm = re.match(r"^(\d{4})[-/.](\d{1,2})", raw)
+        if mm:
+            y, mo = int(mm.group(1)), int(mm.group(2))
+            if 1 <= mo <= 12:
+                sug = "%04d-%02d-%02d" % (y, mo, days_in_month(y, mo))
+    elif reason == "not a date":
+        why = ("cannot read '%s' as a date; use YYYY-MM-DD, 'Nov 26 2026', 11/26/2026 (month first), "
+               "or today, tomorrow, yesterday, now" % short(raw))
+    else:
+        why = "cannot read '%s' as a date: %s" % (short(raw), reason)
+    return Fail(why, fix=replacer(text, sug))
+
+
+def get_moment(text, zone, allow_time_only=False):
+    try:
+        return parse_moment(text, zone, allow_time_only)
+    except DateErr as e:
+        raise explain_bad_date(text, str(e), zone)
+
+
+def get_dt(text, zone, allow_time_only=False):
+    m = get_moment(text, zone, allow_time_only)
+    dt, note = wall_dt(m, zone)
+    return m, dt, note
+
+
+# ---------------------------------------------------------------- durations
+
+STRICT_PART = re.compile(r"([+-]?)(\d+)(min|bd|y|m|w|d|h)")
+
+
+def compact_duration(parts):
+    out, prev = "", 1
+    for i, (n, u) in enumerate(parts):
+        sg = -1 if n < 0 else (prev if n == 0 else 1)
+        prefix = ("-" if sg < 0 else "") if i == 0 else ("" if sg == prev else ("-" if sg < 0 else "+"))
+        out += "%s%d%s" % (prefix, abs(n), u)
+        prev = sg
+    return out
+
+
+def loose_duration(s):
+    """Read '3 days', '2 weeks 3 days', '1 year and 6 months' into parts, or None."""
+    s = s.lower().replace("business days", "bd").replace("business day", "bd")
+    s = re.sub(r"\band\b|,", " ", s)
+    parts, pos, sign = [], 0, 1
+    pat = re.compile(r"\s*([+-]?)\s*(\d+)\s*([a-z]+)\s*")
+    while pos < len(s):
+        m = pat.match(s, pos)
+        if not m:
+            return None
+        if m.group(1):
+            sign = -1 if m.group(1) == "-" else 1
+        unit = UNIT_WORDS.get(m.group(3))
+        if unit is None:
+            close = difflib.get_close_matches(m.group(3), list(UNIT_WORDS), 1, 0.7)
+            if not close:
+                return None
+            unit = UNIT_WORDS[close[0]]
+        parts.append((sign * int(m.group(2)), unit))
+        pos = m.end()
+    return parts or None
+
+
+def parse_duration(text):
+    raw = unmark(text).strip()
+    s = raw.lower()
+    pos, sign, parts = 0, 1, []
+    while pos < len(s):
+        m = STRICT_PART.match(s, pos)
+        if not m:
+            break
+        if m.group(1):
+            sign = -1 if m.group(1) == "-" else 1
+        parts.append((sign * int(m.group(2)), m.group(3)))
+        pos = m.end()
+    if parts and pos == len(s):
+        return parts
+    if re.match(r"^[+-]?\d+$", s):
+        raise Fail("duration '%s' has no unit; add one: d days, w weeks, m months, y years, h hours, "
+                   "min minutes, bd business days" % short(raw), fix=replacer(text, s.lstrip("+") + "d"))
+    loose = loose_duration(s)
+    if loose:
+        compact = compact_duration(loose)
+        raise Fail("durations are written compactly: '%s' is %s" % (short(raw), compact),
+                   fix=replacer(text, compact))
+    raise Fail("cannot read duration '%s'; write signed parts like 90d, -2w, 1y6m, 36h, 45min, 10bd "
+               "(m is months, min is minutes, bd is business days)" % short(raw), fix=replacer(text, "90d"))
+
+
+def describe_parts(parts):
+    totals = {}
+    order = []
+    for n, u in parts:
+        if u not in totals:
+            order.append(u)
+        totals[u] = totals.get(u, 0) + n
+    return [plural(totals[u], UNIT_LABEL[u]) for u in order]
+
+
+def plural(n, label):
+    return "%d %s%s" % (n, label, "" if abs(n) == 1 else "s")
+
+
+# ---------------------------------------------------------------- argparse
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise Fail(message, arg=True)
+
+
+def make_parser(sub):
+    p = Parser(prog="dateit " + sub, add_help=False, allow_abbrev=False)
+    if sub in ("now", "add", "diff", "info", "next", "prev", "unix"):
+        p.add_argument("--tz")
+    if sub == "convert":
+        p.add_argument("datetime", metavar="DATETIME")
+        p.add_argument("--from", dest="from_")
+        p.add_argument("--to", required=True)
+    elif sub == "add":
+        p.add_argument("date", metavar="DATE")
+        p.add_argument("duration", metavar="DURATION")
+    elif sub == "diff":
+        p.add_argument("a", metavar="DATE")
+        p.add_argument("b", metavar="DATE")
+        p.add_argument("--unit")
+    elif sub == "info":
+        p.add_argument("date", metavar="DATE")
+    elif sub == "nth":
+        p.add_argument("n", metavar="N")
+        p.add_argument("weekday", metavar="WEEKDAY")
+        p.add_argument("month", metavar="YYYY-MM")
+    elif sub in ("next", "prev"):
+        p.add_argument("weekday", metavar="WEEKDAY")
+        p.add_argument("--from", dest="from_")
+    elif sub == "unix":
+        p.add_argument("value", metavar="VALUE")
+    elif sub == "zones":
+        p.add_argument("query", metavar="QUERY", nargs="+")
+        p.add_argument("--max-chars", type=int, default=None)
+        p.add_argument("--offset", "--skip", dest="offset", type=int, default=0)
+        p.add_argument("--limit", "-n", "--count", dest="limit", type=int, default=None)
+    return p
+
+
+def parse_args(sub, argv):
+    marked = [mark(t) for t in argv]
+    try:
+        ns, extra = make_parser(sub).parse_known_args(marked)
+    except Fail as f:
+        raise Fail(translate_arg_error(sub, f.error, argv), arg=True)
+    except SystemExit:
+        raise Fail("malformed call", arg=True)
+    if extra:
+        raise Fail(translate_extra(sub, [unmark(x) for x in extra]), arg=True)
+    for k, v in list(vars(ns).items()):
+        if isinstance(v, str):
+            setattr(ns, k, unmark(v))
+        elif isinstance(v, list):
+            setattr(ns, k, [unmark(x) for x in v])
+    return ns
+
+
+def translate_arg_error(sub, msg, argv):
+    m = re.search(r"required: (.*)$", msg)
+    if m:
+        names = [n.strip().upper() if not n.strip().startswith("-") else n.strip() for n in m.group(1).split(",")]
+        return "%s is missing %s" % (sub, " and ".join(names))
+    m = re.search(r"argument (\S+): expected", msg)
+    if m:
+        return "%s needs a value after it" % m.group(1)
+    m = re.search(r"argument (\S+): invalid (\w+) value: '([^']*)'", msg)
+    if m:
+        return "%s must be a whole number, not '%s'" % (m.group(1), short(unmark(m.group(3))))
+    return short(msg, 120)
+
+
+def translate_extra(sub, extra):
+    flags = [x for x in extra if is_flag(x)]
+    allowed = " ".join(KNOWN_FLAGS[sub] + ["--json"])
+    if flags:
+        return "unknown option %s; %s accepts: %s" % (flags[0], sub, allowed)
+    return ("too many arguments for %s: unexpected %s; quote any value that contains spaces, "
+            "for example 'Nov 26 2026'" % (sub, " ".join("'%s'" % short(x, 30) for x in extra)))
+
+
+# ---------------------------------------------------------------- repair of near-miss calls
+
+def try_run(sub, argv):
+    try:
+        run_command(sub, argv)
+        return 0, None
+    except Fail as f:
+        return (9 if f.arg else 2), f
+
+
+def score(sub, argv):
+    s, f = try_run(sub, argv)
+    if s == 0:
+        return 0
+    if s == 2 and f.fix:
+        nxt = f.fix(argv)
+        if nxt and try_run(sub, nxt)[0] == 0:
+            return 1
+    return s
+
+
+def classify(argv):
+    kinds = []
+    for i, t in enumerate(argv):
+        if is_flag(t):
+            kinds.append("flag")
+        elif i and argv[i - 1] in VALUE_FLAGS:
+            kinds.append("val")
+        else:
+            kinds.append("bare")
+    return kinds
+
+
+def split_runs(argv):
+    """Boundaries between adjacent non-flag tokens: places where words may have been left unquoted."""
+    return [i for i in range(len(argv) - 1) if not is_flag(argv[i]) and not is_flag(argv[i + 1])]
+
+
+def merged(argv, joins):
+    out = []
+    for i, t in enumerate(argv):
+        if out and (i - 1) in joins:
+            out[-1] = out[-1] + " " + t
+        else:
+            out.append(t)
+    return out
+
+
+def zone_ok(text):
+    try:
+        resolve_zone(text)
+        return True
+    except Fail:
+        return False
+
+
+def merge_search(sub, argv):
+    """Join adjacent unquoted words (or peel a trailing zone) until the call parses."""
+    bounds = split_runs(argv)
+    if not bounds or len(bounds) > 12:
+        return None
+    best = None
+    for k in range(1, len(bounds) + 1):
+        for combo in itertools.combinations(bounds, k):
+            cand = merged(argv, set(combo))
+            variants = [cand]
+            if "--tz" in KNOWN_FLAGS[sub] and "--tz" not in cand:
+                idxs = [i for i, kd in enumerate(classify(cand)) if kd == "bare"]
+                if idxs and len(idxs) == len(POSITIONALS[sub]) + 1 and zone_ok(cand[idxs[-1]]):
+                    variants.append(cand[:idxs[-1]] + cand[idxs[-1] + 1:] + ["--tz", cand[idxs[-1]]])
+            for v in variants:
+                sc = score(sub, v)
+                if sc < 3 and (best is None or sc < best[0]):
+                    best = (sc, v)
+                    if sc == 0:
+                        return v
+    return best[1] if best else None
+
+
+def stage_flags(sub, argv):
+    """Rewrite misspelled or misplaced flags. Returns the new argv or the same one."""
+    out, i = [], 0
+    table = dict(FLAG_ALIASES["*"])
+    table.update(FLAG_ALIASES.get(sub, {}))
+    known = KNOWN_FLAGS[sub] + ["--json"]
+    roles = {}
+    dur = []
+    while i < len(argv):
+        t = argv[i]
+        name, eq, val = t.partition("=") if t.startswith("--") else (t, "", "")
+        low = name.lower()
+        if is_flag(t) and low not in known:
+            if sub == "convert" and low == "--tz":
+                low = "--from" if "--to" in argv else "--to"
+            low2 = low if low.startswith("--") else "-" + low
+            if sub in ROLE_FLAGS and low2 in ROLE_FLAGS[sub]:
+                v = val if eq else (argv[i + 1] if i + 1 < len(argv) else "")
+                roles[ROLE_FLAGS[sub][low2]] = v
+                i += 1 if eq else 2
+                continue
+            if sub == "add" and low2 in DURATION_FLAGS:
+                v = val if eq else (argv[i + 1] if i + 1 < len(argv) else "")
+                dur.append(v + DURATION_FLAGS[low2])
+                i += 1 if eq else 2
+                continue
+            new = table.get(low2) or table.get(low)
+            if new is None:
+                close = difflib.get_close_matches(low2, known, 1, 0.7)
+                new = close[0] if close else None
+            if new is None:
+                out.append(t)
+            else:
+                out.append(new + (eq + val if eq else ""))
+            i += 1
+            continue
+        if is_flag(t) and low in known and not eq and low != "--json" and low in VALUE_FLAGS:
+            out.append(t)
+            if i + 1 < len(argv):
+                out.append(argv[i + 1])
+            i += 2
+            continue
+        out.append(t)
+        i += 1
+    if roles or dur:
+        kinds = classify(out)
+        bare = [t for t, k in zip(out, kinds) if k == "bare"]
+        other = [t for t, k in zip(out, kinds) if k != "bare"]
+        for pos in sorted(roles):
+            bare.insert(min(pos, len(bare)), roles[pos])
+        if dur:
+            bare.append("".join(dur))
+        return bare + other
+    return out
+
+
+def stage_words(sub, argv, limit=1):
+    """Natural-language shaped calls: positional zones for convert, positional date after next/prev."""
+    kinds = classify(argv)
+    bare = [t for t, k in zip(argv, kinds) if k == "bare"]
+    flags = [t for t, k in zip(argv, kinds) if k != "bare"]
+    if sub == "convert":
+        has_from, has_to = "--from" in argv, "--to" in argv
+        if has_from and has_to:
+            return argv
+        words = [b for b in bare if b.lower() not in FILLER]
+        best = None
+        n = len(words)
+        for k in range(1, n):
+            for cuts in itertools.combinations(range(1, n), k):
+                groups, prev = [], 0
+                for c in cuts + (n,):
+                    groups.append(" ".join(words[prev:c]))
+                    prev = c
+                if len(groups) == 3 and not has_from and not has_to:
+                    cand = [groups[0], "--from", groups[1], "--to", groups[2]] + flags
+                elif len(groups) == 2 and not has_to and not has_from:
+                    cand = [groups[0], "--to", groups[1]] + flags
+                elif len(groups) == 2 and has_from and not has_to:
+                    cand = [groups[0], "--to", groups[1]] + flags
+                elif len(groups) == 2 and has_to and not has_from:
+                    cand = [groups[0], "--from", groups[1]] + flags
+                else:
+                    continue
+                sc = score(sub, cand)
+                if sc < limit and (best is None or sc <= best[0]):
+                    best = (sc, cand)
+        return best[1] if best else argv
+    if sub in ("next", "prev") and "--from" not in argv and len(bare) >= 2:
+        rest = " ".join(bare[1:])
+        cand = [bare[0], "--from", rest] + flags
+        if score(sub, cand) < limit:
+            return cand
+    return argv
+
+
+def fix_args(sub, argv):
+    new = stage_flags(sub, argv)
+    if new != argv:
+        return new
+    new = stage_words(sub, argv, 1)
+    if new != argv:
+        return new
+    new = merge_search(sub, argv)
+    if new and new != argv:
+        return new
+    new = stage_words(sub, argv, 2)
+    if new != argv:
+        return new
+    return fill_missing(sub, argv)
+
+
+def fill_missing(sub, argv):
+    kinds = classify(argv)
+    bare = [t for t, k in zip(argv, kinds) if k == "bare"]
+    flags = [t for t, k in zip(argv, kinds) if k != "bare"]
+    want = POSITIONALS[sub]
+    if sub == "zones" or len(bare) > len(want):
+        return None
+    bare = bare + want[len(bare):]
+    for flag, val in REQUIRED_FLAGS.get(sub, []):
+        if flag not in flags and not any(t.startswith(flag + "=") for t in flags):
+            other = flags[flags.index("--from") + 1] if "--from" in flags and flags.index("--from") + 1 < len(flags) else ""
+            flags += [flag, "UTC" if norm_name(other) == norm_name(val) else val]
+    return bare + flags
+
+
+def repair(sub, rest):
+    cur, seen = list(rest), set()
+    for _ in range(8):
+        key = tuple(cur)
+        if key in seen:
+            return None
+        seen.add(key)
+        try:
+            run_command(sub, cur)
+            return cur
+        except Fail as f:
+            fx = f.fix if f.fix else ((lambda a, _s=sub: fix_args(_s, a)) if f.arg else None)
+            nxt = fx(cur) if fx else None
+            if nxt is None:
+                return None
+            cur = nxt
+    return None
+
+
+def build_try(sub, rest, f, as_json):
+    if getattr(f, "try_raw", None):
+        return f.try_raw
+    if f.try_tokens:
+        tokens = list(f.try_tokens)
+    else:
+        fixed = repair(sub, rest) if sub in COMMANDS else None
+        tokens = [sub] + fixed if fixed is not None else [sub] + CANONICAL[sub]
+    if as_json and tokens and tokens[0] in COMMANDS:
+        tokens.append("--json")
+    return "dateit " + " ".join(shlex.quote(" ".join(t.split()) if "\n" in t or "\r" in t else t) for t in tokens)
+
+
+# ---------------------------------------------------------------- commands
+
+def cmd_now(a):
+    zone = pick_zone(a.tz)
+    dt = utc(now_utc()).astimezone(zone.tz).replace(microsecond=0)
+    data = dt_data(dt)
+    return Out([fmt_dt(dt), "zone: " + zone.name], data)
+
+
+def cmd_convert(a):
+    zone_to = resolve_zone(a.to)
+    zone_from = pick_zone(a.from_)
+    m, dt, note = get_dt(a.datetime, zone_from, allow_time_only=True)
+    out = dt.astimezone(zone_to.tz)
+    lines = [fmt_dt(out), "from: " + fmt_dt(dt)]
+    data = dt_data(out)
+    data["from"] = dt_data(dt)
+    if note:
+        lines.append("note: " + note)
+        data["note"] = note
+    return Out(lines, data)
+
+
+def apply_duration(dt, parts):
+    months = sum(n * (12 if u == "y" else 1) for n, u in parts if u in ("y", "m"))
+    days = sum(n * (7 if u == "w" else 1) for n, u in parts if u in ("w", "d"))
+    bd = sum(n for n, u in parts if u == "bd")
+    secs = sum(n * (3600 if u == "h" else 60) for n, u in parts if u in ("h", "min"))
+    try:
+        if months:
+            dt = add_months(dt, months)
+        if days:
+            dt = add_days(dt, days)
+        if bd:
+            nd = add_bd(dt.date(), bd)
+            dt = normalise(dt.replace(year=nd.year, month=nd.month, day=nd.day, fold=0))
+        if secs:
+            dt = (utc(dt) + timedelta(seconds=secs)).astimezone(dt.tzinfo)
+    except (OverflowError, ValueError):
+        raise Fail("the result is outside the supported years (1 to 9999)", code=1,
+                   try_tokens=["add", "2026-11-26", "90d"])
+    return dt
+
+
+def cmd_add(a):
+    zone = pick_zone(a.tz)
+    parts = parse_duration(a.duration)
+    m, dt, note = get_dt(a.date, zone)
+    seconds_only = any(u in ("h", "min") for _, u in parts)
+    res = apply_duration(dt, parts)
+    added = ", ".join(describe_parts(parts))
+    if m.date_only and not seconds_only:
+        d = res.date()
+        data = date_data(d)
+        lines = [fmt_date(d)]
+    else:
+        data = dt_data(res)
+        lines = [fmt_dt(res)]
+    lines.append("added: " + added)
+    data["added"] = added
+    if note:
+        lines.append("note: " + note)
+        data["note"] = note
+    return Out(lines, data)
+
+
+def breakdown(a, b):
+    """Calendar years/months/days between a <= b, then the remaining clock time."""
+    b = b.astimezone(a.tzinfo)
+    months = (b.year - a.year) * 12 + b.month - a.month
+    while months > 0 and utc(add_months(a, months)) > utc(b):
+        months -= 1
+    c = add_months(a, months)
+    days = (b.date() - c.date()).days
+    while days > 0 and utc(add_days(c, days)) > utc(b):
+        days -= 1
+    c2 = add_days(c, days)
+    rem = int((utc(b) - utc(c2)).total_seconds())
+    return [months // 12, months % 12, days, rem // 3600, rem % 3600 // 60, rem % 60]
+
+
+def total_days(a, b):
+    b = b.astimezone(a.tzinfo)
+    n = (b.date() - a.date()).days
+    while n > 0 and utc(add_days(a, n)) > utc(b):
+        n -= 1
+    rem = (utc(b) - utc(add_days(a, n))).total_seconds()
+    return n if rem == 0 else n + rem / 86400.0
+
+
+def ymd_text(parts, sign):
+    labels = ["year", "month", "day", "hour", "minute", "second"]
+    items = [("-" if sign < 0 else "") + plural(v, lab) for v, lab in zip(parts, labels) if v]
+    if not items:
+        return "0 days"
+    return ", ".join(items)
+
+
+UNIT_CHOICES = {"days": "days", "day": "days", "d": "days", "weeks": "weeks", "week": "weeks", "w": "weeks",
+                "hours": "hours", "hour": "hours", "h": "hours", "hr": "hours", "hrs": "hours",
+                "minutes": "minutes", "minute": "minutes", "min": "minutes", "mins": "minutes",
+                "bd": "bd", "businessdays": "bd", "business": "bd", "weekdays": "bd",
+                "ymd": "ymd", "years": "ymd", "months": "ymd", "year": "ymd", "month": "ymd"}
+
+
+def cmd_diff(a):
+    zone = pick_zone(a.tz)
+    unit = None
+    if a.unit is not None:
+        unit = UNIT_CHOICES.get(a.unit.lower().replace(" ", "").replace("_", ""))
+        if unit is None:
+            sug = difflib.get_close_matches(a.unit.lower(), list(UNIT_CHOICES), 1, 0.6)
+            new = UNIT_CHOICES[sug[0]] if sug else "days"
+            raise Fail("unknown unit '%s'; choose days, weeks, hours, minutes, bd or ymd" % short(a.unit),
+                       fix=replacer(a.unit, new))
+    m1, d1, _ = get_dt(a.a, zone)
+    m2, d2, _ = get_dt(a.b, zone)
+    only = m1.date_only and m2.date_only
+    if only:
+        d1, d2 = datetime.combine(m1.d, time(0)).replace(tzinfo=timezone.utc), \
+            datetime.combine(m2.d, time(0)).replace(tzinfo=timezone.utc)
+    sign = -1 if utc(d2) < utc(d1) else 1
+    lo, hi = (d1, d2) if sign > 0 else (d2, d1)
+    td = total_days(lo, hi) * sign
+    secs = (utc(d2) - utc(d1)).total_seconds()
+    parts = [p * sign for p in breakdown(lo, hi)]
+    text = ymd_text(breakdown(lo, hi), sign)
+    data = {"from": ymd(d1.date()) if only else d1.isoformat(), "to": ymd(d2.date()) if only else d2.isoformat()}
+    if unit is None:
+        data.update({"days": jnum(td), "ymd": text,
+                     "parts": dict(zip(["years", "months", "days", "hours", "minutes", "seconds"], parts))})
+        return Out(["days: " + num(td), "ymd: " + text], data)
+    if unit == "days":
+        val = td
+    elif unit == "weeks":
+        val = td / 7.0
+    elif unit == "hours":
+        val = secs / 3600.0
+    elif unit == "minutes":
+        val = secs / 60.0
+    elif unit == "bd":
+        val = bd_signed(d1.date(), d2.date())
+    else:
+        data.update({"ymd": text, "parts": dict(zip(["years", "months", "days", "hours", "minutes", "seconds"], parts))})
+        return Out(["ymd: " + text], data)
+    label = {"bd": "bd"}.get(unit, unit)
+    data[label] = jnum(val)
+    return Out(["%s: %s" % (label, num(val))], data)
+
+
+def cmd_info(a):
+    zone = pick_zone(a.tz)
+    m, dt, _ = get_dt(a.date, zone)
+    d = dt.date()
+    iso = d.isocalendar()
+    yday = (d - date(d.year, 1, 1)).days + 1
+    leap = d.year % 4 == 0 and (d.year % 100 != 0 or d.year % 400 == 0)
+    unix = int(dt.timestamp())
+    lines = ["date: " + ymd(d), "weekday: " + weekday_name(d), "iso_week: %04d-W%02d" % (iso[0], iso[1]),
+             "day_of_year: %d" % yday, "quarter: %d" % ((d.month - 1) // 3 + 1),
+             "leap_year: " + ("yes" if leap else "no"), "days_in_month: %d" % days_in_month(d.year, d.month),
+             "unix: %d" % unix]
+    data = {"date": ymd(d), "weekday": weekday_name(d), "iso_week": "%04d-W%02d" % (iso[0], iso[1]),
+            "day_of_year": yday, "quarter": (d.month - 1) // 3 + 1, "leap_year": leap,
+            "days_in_month": days_in_month(d.year, d.month), "unix": unix}
+    return Out(lines, data)
+
+
+def get_weekday(text):
+    low = unmark(text).strip().lower()
+    for cand in (low, low[:-1] if low.endswith("s") else low):
+        if cand in WD_ALIASES:
+            return WD_ALIASES[cand]
+    sug = difflib.get_close_matches(low, list(WD_ALIASES), 1, 0.7)
+    msg = "unknown weekday '%s'" % short(text)
+    if sug:
+        full = WEEKDAYS[WD_ALIASES[sug[0]]].lower()
+        raise Fail("%s; did you mean '%s'?" % (msg, full), fix=replacer(text, full))
+    raise Fail(msg + "; use monday to sunday", fix=replacer(text, "friday"))
+
+
+def cmd_nth(a):
+    n = unmark(a.n).strip().lower()
+    wd_given = a.weekday
+    if n != "last" and not (n.isdigit() and 1 <= int(n) <= 5):
+        words = {"first": "1", "second": "2", "third": "3", "fourth": "4", "fifth": "5", "1st": "1",
+                 "2nd": "2", "3rd": "3", "4th": "4", "5th": "5", "final": "last"}
+        raise Fail("N must be 1 to 5 or last, not '%s'" % short(a.n), fix=replacer(a.n, words.get(n, "1")))
+    wd = get_weekday(wd_given)
+    m = re.match(r"^(\d{4})-(\d{1,2})$", a.month.strip())
+    if not m or not 1 <= int(m.group(2)) <= 12:
+        guess = month_guess(a.month)
+        raise Fail("month must be YYYY-MM, like 2027-03, not '%s'" % short(a.month),
+                   fix=replacer(a.month, guess or "2027-03"))
+    y, mo = int(m.group(1)), int(m.group(2))
+    if not 1 <= y <= 9999:
+        raise Fail("year %d is out of range (1 to 9999)" % y, fix=replacer(a.month, "2027-%02d" % mo))
+    first = date(y, mo, 1)
+    dim = days_in_month(y, mo)
+    days = [first + timedelta(days=i) for i in range(dim) if (first + timedelta(days=i)).weekday() == wd]
+    if n == "last":
+        d = days[-1]
+    elif int(n) > len(days):
+        raise Fail("there is no %s %s in %04d-%02d (it has only %d)" % (
+            ordinal(int(n)), WEEKDAYS[wd], y, mo, len(days)), code=1,
+            fix=replacer(a.n, str(len(days))))
+    else:
+        d = days[int(n) - 1]
+    data = date_data(d)
+    return Out([fmt_date(d)], data)
+
+
+def ordinal(n):
+    return {1: "1st", 2: "2nd", 3: "3rd"}.get(n, "%dth" % n)
+
+
+def month_guess(text):
+    s = unmark(text).replace(",", " ").strip().lower()
+    m = re.match(r"^(\d{4})[-/.](\d{1,2})(?:[-/.]\d{1,2})?$", s)
+    if m and 1 <= int(m.group(2)) <= 12:
+        return "%s-%02d" % (m.group(1), int(m.group(2)))
+    m = re.match(r"^(\w+)\s+(\d{4})$", s) or None
+    if m and m.group(1) in MONTH_ALIASES:
+        return "%s-%02d" % (m.group(2), MONTH_ALIASES[m.group(1)])
+    m = re.match(r"^(\d{4})\s+(\w+)$", s)
+    if m and m.group(2) in MONTH_ALIASES:
+        return "%s-%02d" % (m.group(1), MONTH_ALIASES[m.group(2)])
+    m = re.match(r"^(\d{1,2})/(\d{4})$", s)
+    if m and 1 <= int(m.group(1)) <= 12:
+        return "%s-%02d" % (m.group(2), int(m.group(1)))
+    return None
+
+
+def cmd_step(a, direction):
+    zone = pick_zone(a.tz)
+    wd = get_weekday(a.weekday)
+    if a.from_:
+        m, dt, _ = get_dt(a.from_, zone)
+        start = dt.date()
+    else:
+        start = utc(now_utc()).astimezone(zone.tz).date()
+    try:
+        if direction > 0:
+            d = start + timedelta(days=(wd - start.weekday() - 1) % 7 + 1)
+        else:
+            d = start - timedelta(days=(start.weekday() - wd - 1) % 7 + 1)
+    except OverflowError:
+        raise Fail("the result is outside the supported years (1 to 9999)", code=1,
+                   try_tokens=["next", "friday"])
+    return Out([fmt_date(d)], date_data(d))
+
+
+def cmd_unix(a):
+    zone = pick_zone(a.tz)
+    raw = a.value.strip()
+    if re.match(r"^[+-]?\d+(\.\d+)?$", raw):
+        v = float(raw)
+        if abs(v) >= 1e11:
+            ms = int(v // 1000)
+            raise Fail("%s looks like milliseconds; unix takes seconds" % short(raw),
+                       fix=replacer(a.value, str(ms)))
+        try:
+            dt = datetime.fromtimestamp(int(v // 1), timezone.utc).astimezone(zone.tz)
+        except (OverflowError, ValueError, OSError):
+            raise Fail("%s is outside the supported years (1 to 9999)" % short(raw), code=1,
+                       try_tokens=["unix", "1795000000"])
+        return Out([fmt_dt(dt)], dt_data(dt))
+    m, dt, note = get_dt(raw, zone)
+    n = int(dt.timestamp())
+    data = {"result": n, "unix": n, "iso": dt.isoformat(), "zone": tz_name(dt.tzinfo)}
+    return Out([str(n)], data)
+
+
+def cmd_zones(a):
+    q = " ".join(a.query).strip()
+    if not q:
+        raise Fail("the query is empty", fix=None, try_tokens=["zones", "tokyo"])
+    nq = norm_name(q)
+    now = utc(now_utc())
+    offset_q = OFFSET_RE.match(q)
+    abbr_q = q.upper() if re.match(r"^[A-Za-z]{2,5}$", q) else None
+    want_off = None
+    if offset_q:
+        want_off = (1 if offset_q.group(1) == "+" else -1) * (int(offset_q.group(2)) * 60 + int(offset_q.group(3) or 0))
+    rows, seen = [], set()
+
+    def row(label, key):
+        dt = now.astimezone(load_zone(key))
+        return label, key, dt
+
+    def matches(label, key):
+        if label is not None:
+            if nq in norm_name(label):
+                return True
+        elif nq in norm_name(key) or q.lower() in key.lower():
+            return True
+        if want_off is not None or abbr_q:
+            dt = now.astimezone(load_zone(key))
+            if want_off is not None and int(dt.utcoffset().total_seconds() // 60) == want_off:
+                return True
+            if abbr_q and (dt.tzname() or "").upper() == abbr_q:
+                return True
+        return False
+
+    for disp in sorted(CITIES):
+        key = CITIES[disp]
+        if matches(disp, key):
+            rows.append(row(disp, key))
+            seen.add(key)
+    shown_cities = len(rows)
+    for key in iana_names():
+        if key not in seen and matches(None, key):
+            rows.append(row(None, key))
+    if not rows:
+        return Out(["no results"], {"results": [], "count": 0, "message": "no results"}, 3)
+    lines, items = [], []
+    for label, key, dt in rows:
+        off = fmt_offset(dt)
+        ab = dt.tzname() or ""
+        if label:
+            lines.append("%s  %s  %s  %s" % (label, key, off, ab))
+        else:
+            lines.append("%s  %s  %s" % (key, off, ab))
+        items.append({"name": label or key, "zone": key, "utc_offset": off[3:], "abbr": ab})
+    skip = max(a.offset, 0)
+    lines, items = lines[skip:], items[skip:]
+    if a.limit is not None:
+        lines, items = lines[:max(a.limit, 0)], items[:max(a.limit, 0)]
+    budget = max(a.max_chars if a.max_chars is not None else 4000, 1)
+    shown, used = [], 0
+    for ln in lines:
+        if shown and used + len(ln) + 1 > budget:
+            break
+        shown.append(ln)
+        used += len(ln) + 1
+    data = {"count": len(rows), "results": items[: len(shown)]}
+    if len(shown) < len(lines):
+        left = len(lines) - len(shown)
+        nxt = "--offset %d" % (skip + len(shown))
+        if a.limit is not None:
+            nxt += " --limit %d" % left
+        if a.max_chars is not None:
+            nxt += " --max-chars %d" % a.max_chars
+        data["truncated"] = True
+        data["next"] = nxt
+        shown.append("... cut: %d more lines. NEXT: %s" % (left, nxt))
+    if not shown:
+        return Out(["no results"], {"results": [], "count": len(rows), "message": "no results"}, 3)
+    return Out(shown, data)
+
+
+def run_command(sub, argv):
+    a = parse_args(sub, argv)
+    try:
+        if sub == "now":
+            return cmd_now(a)
+        if sub == "convert":
+            return cmd_convert(a)
+        if sub == "add":
+            return cmd_add(a)
+        if sub == "diff":
+            return cmd_diff(a)
+        if sub == "info":
+            return cmd_info(a)
+        if sub == "nth":
+            return cmd_nth(a)
+        if sub == "next":
+            return cmd_step(a, 1)
+        if sub == "prev":
+            return cmd_step(a, -1)
+        if sub == "unix":
+            return cmd_unix(a)
+        return cmd_zones(a)
+    except (OverflowError, ValueError):
+        raise Fail("the result is outside the supported years (1 to 9999)", code=1,
+                   try_tokens=[sub] + CANONICAL[sub])
+
+
+# ---------------------------------------------------------------- help
+
+HELP_TOP = """dateit: exact dates, times and time zones, so you do not do calendar math in your head
+
+usage: dateit COMMAND [ARGS] [--tz ZONE] [--json]
+
+commands:
+  now      the current date and time
+  convert  move a date-time from one zone to another
+  add      add or subtract a duration from a date
+  diff     the difference between two dates
+  info     weekday, ISO week, day of year, leap year, unix time of a date
+  nth      the Nth weekday of a month (1 to 5 or last)
+  next     the first WEEKDAY strictly after a date
+  prev     the last WEEKDAY strictly before a date
+  unix     unix seconds to a date-time, or a date to unix seconds
+  zones    find zone and city names with their current offsets
+
+DATE      2026-11-26  '2026-11-26 15:30'  11/26/2026 (month first)  'Nov 26 2026'  today  tomorrow  yesterday  now
+ZONE      America/Chicago  UTC  +05:30  or a city: Tokyo, Dallas (find names: dateit zones QUERY)
+DURATION  signed parts: 90d  -2w  1y6m  36h  45min  10bd (m is months, min is minutes, bd is business days)
+Quote values that contain spaces. Default zone is the system zone. --json prints one JSON object.
+
+examples:
+  dateit now --tz Tokyo
+  dateit convert '2026-11-26 15:30' --from Dallas --to Tokyo
+  dateit add 2027-01-31 1m
+  dateit diff 2026-11-26 2027-01-01 --unit weeks
+  dateit nth last friday 2027-03
+  dateit next friday --from 2026-11-26
+  dateit zones chicago
+  dateit unix 2026-11-26 --tz UTC"""
+
+HELP_SUB = {
+    "now": ("dateit now [--tz ZONE] [--json]", ["--tz ZONE  zone to show (default: system zone)"],
+            ["dateit now", "dateit now --tz America/Chicago"]),
+    "convert": ("dateit convert DATETIME --to ZONE [--from ZONE] [--json]",
+                ["DATETIME   '2026-11-26 15:30', 3pm, or a date (time only means today)",
+                 "--from ZONE  zone the DATETIME is in (default: system zone)",
+                 "--to ZONE    zone to convert into"],
+                ["dateit convert '2026-11-26 15:30' --from Dallas --to Tokyo",
+                 "dateit convert 2026-03-08T01:30 --from America/Chicago --to UTC"]),
+    "add": ("dateit add DATE DURATION [--tz ZONE] [--json]",
+            ["DURATION  signed parts: 90d -2w 1y6m 36h 45min 10bd",
+             "           y years, m months, w weeks, d days, h hours, min minutes, bd business days",
+             "--tz ZONE  zone for today/now and for dates without an offset"],
+            ["dateit add 2027-01-31 1m", "dateit add '2026-11-26 15:30' 36h --tz America/Chicago"]),
+    "diff": ("dateit diff DATE DATE [--unit UNIT] [--tz ZONE] [--json]",
+             ["--unit UNIT  days, weeks, hours, minutes, bd (business days) or ymd",
+              "              default prints days and the ymd breakdown; the result is second minus first",
+              "--tz ZONE    zone for today/now and for dates without an offset"],
+             ["dateit diff 2026-11-26 2027-01-01", "dateit diff 2026-11-26 2026-12-25 --unit bd"]),
+    "info": ("dateit info DATE [--tz ZONE] [--json]", ["--tz ZONE  zone for today/now and for unix"],
+             ["dateit info 2026-11-26", "dateit info today --tz Tokyo"]),
+    "nth": ("dateit nth N WEEKDAY YYYY-MM [--json]",
+            ["N        1 to 5 or last", "WEEKDAY  monday to sunday (mon, tue, ... also work)"],
+            ["dateit nth last friday 2027-03", "dateit nth 2 tuesday 2026-11"]),
+    "next": ("dateit next WEEKDAY [--from DATE] [--tz ZONE] [--json]",
+             ["--from DATE  start date (default: today); the result is strictly after it",
+              "--tz ZONE    zone that decides what today is"],
+             ["dateit next friday", "dateit next monday --from 2026-11-26"]),
+    "prev": ("dateit prev WEEKDAY [--from DATE] [--tz ZONE] [--json]",
+             ["--from DATE  start date (default: today); the result is strictly before it",
+              "--tz ZONE    zone that decides what today is"],
+             ["dateit prev friday", "dateit prev monday --from 2026-11-26"]),
+    "unix": ("dateit unix VALUE [--tz ZONE] [--json]",
+             ["VALUE     seconds since 1970 (becomes a date-time) or a DATE (becomes seconds)",
+              "--tz ZONE  zone for the date-time shown, or for a DATE without an offset"],
+             ["dateit unix 1795000000 --tz Tokyo", "dateit unix 2026-11-26 --tz UTC"]),
+    "zones": ("dateit zones QUERY [--offset N] [--limit N] [--max-chars N] [--json]",
+              ["QUERY          part of a city or zone name, an abbreviation (CST) or an offset (+05:30)",
+               "--offset N     skip the first N matches (the cut line gives the number)",
+               "--limit N      show at most N matches (-n and --count work too)",
+               "--max-chars N  output budget (default 4000)"],
+              ["dateit zones tokyo", "dateit zones +05:30"]),
+}
+
+
+def sub_help(sub):
+    usage, flags, examples = HELP_SUB[sub]
+    lines = ["usage: " + usage, ""] + flags + ["--json     print one JSON object", "", "examples:"]
+    return "\n".join(lines + ["  " + e for e in examples])
+
+
+# ---------------------------------------------------------------- top level
+
+def cmd_is_known(word):
+    return word in SYNONYMS or word in COMMANDS
+
+
+def interpret_sentence(argv):
+    """A call that is not a command: guess what was meant and return a working token list."""
+    words = [w.strip("?!.,;:\"'") for w in argv]
+    words = [w for w in words if w]
+    low = [w.lower() for w in words]
+    cands = []
+    first = low[0] if low else ""
+    cmd = SYNONYMS.get(first)
+    if cmd is None and first in COMMANDS:
+        cmd = first
+    if cmd is None and first:
+        close = difflib.get_close_matches(first, list(COMMANDS), 1, 0.7)
+        cmd = close[0] if close else None
+    zone_span = None
+    for size in (3, 2, 1):
+        for i in range(0, len(words) - size + 1):
+            span = " ".join(words[i:i + size])
+            if span.lower() in FILLER or len(span) < 3:
+                continue
+            n = norm_name(span)
+            if n in CITY_INDEX or (iana_lookup(span) and "/" in span) or span.upper() in ("UTC", "GMT"):
+                zone_span = span
+                break
+        if zone_span:
+            break
+    if cmd == "now":
+        cands.append(["now", "--tz", zone_span] if zone_span else ["now"])
+    elif cmd and cmd not in ("convert", "zones"):
+        rest = argv[1:]
+        fixed = repair(cmd, rest) if rest else None
+        if fixed is not None:
+            cands.append([cmd] + fixed)
+    isos = [w for w in words if re.match(r"^\d{4}-\d{2}-\d{2}$", w)]
+    if len(argv) <= 3 and not isos and not cmd_is_known(first):
+        try:
+            parse_moment(" ".join(argv), system_zone())
+            cands.append(["info", " ".join(argv)])
+        except (DateErr, Fail):
+            pass
+    if isos:
+        if len(isos) >= 2:
+            cands.append(["diff", isos[0], isos[1]])
+        elif any(k in low for k in ("until", "till", "to", "before", "countdown")):
+            cands.append(["diff", "today", isos[0]])
+        elif any(k in low for k in ("since", "ago", "after")):
+            cands.append(["diff", isos[0], "today"])
+        else:
+            cands.append(["info", isos[0]])
+    if zone_span:
+        cands.append(["now", "--tz", zone_span])
+    wds = [w for w in low if w in WD_ALIASES]
+    if wds:
+        cands.append(["next", wds[0]])
+    if cmd == "zones" and len(argv) > 1:
+        cands.append(["zones"] + argv[1:])
+    if cmd:
+        cands.append([cmd] + CANONICAL[cmd])
+    cands.append(["now"])
+    for c in cands:
+        if try_run(c[0], c[1:])[0] == 0:
+            return cmd, c
+    return cmd, ["now"]
+
+
+def unknown_command(argv):
+    word = argv[0]
+    cmd, tokens = interpret_sentence(argv)
+    if cmd and cmd != word.lower():
+        msg = "unknown command '%s'; did you mean '%s'?" % (short(word, 30), cmd)
+    else:
+        msg = "unknown command '%s'; commands are: %s" % (short(word, 30), " ".join(COMMANDS))
+    return Fail(msg, try_tokens=tokens)
+
+
+def strip_json(argv):
+    out, as_json, i = [], False, 0
+    while i < len(argv):
+        t = argv[i]
+        if t in ("--json", "-j", "--jsonl"):
+            as_json = True
+        elif t in ("--format", "--output", "-o", "--output-format") and i + 1 < len(argv) \
+                and argv[i + 1].lower() == "json":
+            as_json = True
+            i += 1
+        elif t in ("--format=json", "--output=json"):
+            as_json = True
+        else:
+            out.append(t)
+        i += 1
+    return as_json, out
+
+
+def emit(out, as_json):
+    if as_json:
+        print(json.dumps(out.data, ensure_ascii=False))
+    else:
+        print("\n".join(out.lines))
+    return out.code
+
+
+def dispatch(argv):
+    as_json, argv = strip_json(argv)
+    if argv and argv[0] in ("--version", "-V", "version"):
+        print("dateit " + VERSION)
+        return 0
+    if not argv:
+        raise Fail("no command given; commands are: %s" % " ".join(COMMANDS), try_tokens=["now"])
+    if argv[0] in ("-h", "--help"):
+        print(HELP_TOP)
+        return 0
+    if argv[0] == "help":
+        print(sub_help(argv[1].lower()) if len(argv) > 1 and argv[1].lower() in COMMANDS else HELP_TOP)
+        return 0
+    if is_flag(argv[0]) and argv[0] not in ("-h", "--help"):
+        idx = next((i for i, t in enumerate(argv) if t.lower() in COMMANDS), None)
+        if idx is None:
+            raise Fail("unknown option %s before a command; commands are: %s" % (argv[0], " ".join(COMMANDS)),
+                       try_tokens=["now"] + (["--json"] if as_json else []))
+        argv = [argv[idx].lower()] + argv[idx + 1:] + argv[:idx]
+    sub = argv[0].lower()
+    if sub not in COMMANDS:
+        raise unknown_command(argv)
+    rest = argv[1:]
+    if any(t in ("-h", "--help") for t in rest):
+        print(sub_help(sub))
+        return 0
+    try:
+        out = run_command(sub, rest)
+    except Fail as f:
+        f.sub, f.rest, f.as_json = sub, rest, as_json
+        raise
+    return emit(out, as_json)
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except Exception:
+            pass
+    try:
+        return dispatch(argv)
+    except BrokenPipeError:
+        return 0
+    except Fail as f:
+        try:
+            if getattr(f, "try_raw", None):
+                tr = f.try_raw
+            elif hasattr(f, "sub"):
+                tr = build_try(f.sub, f.rest, f, f.as_json)
+            else:
+                tr = "dateit " + " ".join(shlex.quote(t) for t in (f.try_tokens or ["now"]))
+        except Exception:
+            tr = "dateit now"
+        sys.stderr.write("error: %s\ntry: %s\n" % (f.error, tr))
+        return f.code
+    except KeyboardInterrupt:
+        return 1
+    except Exception as e:  # never show a traceback
+        sys.stderr.write("error: unexpected failure (%s)\ntry: dateit --help\n" % short(repr(e), 80))
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

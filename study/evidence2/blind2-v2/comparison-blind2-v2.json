@@ -1,0 +1,57 @@
+{
+  "max_prompt_tokens": 16384,
+  "answer_hint_arms": [],
+  "adapter_label": "v2",
+  "adapter": {
+    "episodes": 160,
+    "first_command_right": {
+      "k": 86.0,
+      "n": 110.0,
+      "rate": 0.7818181818181819,
+      "low": 0.6958449001339267,
+      "high": 0.848771479115838
+    },
+    "first_command_right_lenient": {
+      "k": 87.0,
+      "n": 110.0,
+      "rate": 0.7909090909090909,
+      "low": 0.7057473462909243,
+      "high": 0.8564373032572199
+    },
+    "first_call_well_formed": {
+      "k": 96.0,
+      "n": 106.0,
+      "rate": 0.9056603773584906,
+      "low": 0.8349975646766294,
+      "high": 0.9479480588394156
+    },
+    "first_turn_malformed": 1.0,
+    "exact_sequence": {
+      "k": 85.0,
+      "n": 110.0,
+      "rate": 0.7727272727272727,
+      "low": 0.6859933250234248,
+      "high": 0.8410547839279602
+    },
+    "two_step_exact": {
+      "k": 6.0,
+      "n": 8.0,
+      "rate": 0.75,
+      "low": 0.40926987910258916,
+      "high": 0.9285223111419724
+    },
+    "no_tool_right": {
+      "k": 45.0,
+      "n": 50.0,
+      "rate": 0.9,
+      "low": 0.7863950966521162,
+      "high": 0.956524876008429
+    },
+    "calls_per_episode": 0.80625,
+    "parallel_episodes": 2.0,
+    "prompt_tokens_per_episode": 381.325,
+    "completion_tokens_per_episode": 132.40625,
+    "list_price_usd": 0.0197443,
+    "answer_hint": false
+  }
+}

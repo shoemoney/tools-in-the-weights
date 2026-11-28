@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>"quillon" - Google News</title>
+<item><title>Quillon ferry returns to service - Quillon Ledger</title><link>https://news.google.com/rss/articles/CBMiMWh0dHBzOi8vaGFyYm9yLXRpbWVzLmV4YW1wbGUvMjAyNi9sYW50ZXJucy1yZXR1cm7SAQA?oc=5</link><pubDate>Wed, 25 Nov 2026 10:00:00 GMT</pubDate><source url="https://quillon-ledger.example">Quillon Ledger</source></item>
+<item><title>Bridge plan - phase two - approved - Brindlemoor Gazette</title><link>https://news.google.com/rss/articles/CBMiOpaqueNewStyleIdAU_yqLxxxxxxxxxxxxxxxx?oc=5</link><source url="https://gazette.example">Brindlemoor Gazette</source></item>
+<item><title>Untitled-source headline</title><link>https://news.google.com/rss/articles/CBMiOpaqueTwoAU_yqLyyyyyyyy?oc=5</link></item>
+<item><title>Bad link item - Nowhere</title><link>javascript:alert(1)</link><source>Nowhere</source></item>
+</channel></rss>

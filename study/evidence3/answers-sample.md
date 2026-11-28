@@ -1,0 +1,261 @@
+# Twenty answers per arm, to be read
+
+Drawn with a fixed seed (3) from the third blind test's episodes whose last tool result succeeded with output. `reports` is the automatic check's verdict (`code/faithful.py`); it looks for a piece of the output in the answer and does not judge whether the answer is right.
+
+## v3
+
+- **d003** `fetch_trending -n 1 --json tech space` reports: yes
+  - {"tech":{"index":1,"topic":"tech","title":"Technology Takes Centre Stage at Stonebridge Mere Meeting","source":"Marrowby Journal","url":"https://marrowbyjournal.example/world/technology-takes-centre-stage-at-stonebridge-mere-meeting","published":"2026-11-26T15:52:00Z"},"space":{"index":2,"topic":"space","title":"Kirkwater Weighs New Space Plan","source":"Westmere Observer","url":"https://westmereobserver.example/2026
+- **d011** `dateit zones +05:30 --limit 3` reports: yes
+  - Bangalore (Asia/Kolkata), Chennai (Asia/Kolkata), Colombo (Asia/Colombo)
+- **d023** `web_search "how to descale a kettle"` reports: yes
+  - General method: fill the kettle with a diluted descaling solution (white vinegar or citric acid is commonly used), let it sit for ~30–60 minutes, rinse thoroughly, then run several clean-water cycles. Do not use abrasive scrubbers or soak the heating element. The provided search results are unrelated fixture entries, so they don’t give a verified step-by-step; follow the kettle’s manual if available.
+- **d039** `memit add "The plumber comes on Tuesday morning"` reports: yes
+  - Saved.
+- **d047** `memit show 2 --json` reports: yes
+  - 2 — 2026-11-26: Call the vet about Biscuit.
+- **d048** `memit find meeting -n 3 --offset 3` reports: yes
+  - 1  2026-11-26  []   Meeting with the printers on Monday 6  2026-11-26  []   Meeting with the accountant is next week 3  2026-11-26  []   Meeting with Odalys Brandt moved to Thursday
+- **d051** `readit --grep ferries https://bramblecourt.example/local/the-clock-tower-gets-new-hands` reports: yes
+  - - A neighbouring council has asked to join the project on clock tower gets. Over the summer, 6 new bicycles were added in Mistral Heights as part of the forecast. Not everyone is convinced, and Thaddeus Aldous admitted that clock tower gets still has gaps in its record. A second round of talks on clock tower gets is expected after the holidays. Supporters point to the tentative results from Ashgrove as proof that clo
+- **d071** `dateit convert "2027-03-14 18:00" --to Kolkata --from Paris --json` reports: yes
+  - {"iso":"2027-03-14T22:30:00+05:30","zone":"Asia/Kolkata","abbr":"IST","time":"2027-03-14 22:30 IST","weekday":"Sunday"}
+- **d078** `dateit diff today 2027-01-01` reports: yes
+  - 36 days (1 month, 6 days)
+- **d092** `readit --offset 2000 https://quarrylanepost.example/business/the-last-typewriter-shop` reports: yes
+  - From the point after the first 2000 characters, the page covers last typewriter shop in Dunmarrow: a pilot/plan with 14% of Violet Marsh residents aware of it, local volunteers calling typewriter part of daily life, 8 new weather stations added over summer, surveys delayed twice, data collected March–October and checked twice, ~30 people at the first meeting, $29.6 million set aside, and a public meeting scheduled fo
+- **d104** `dateit add 2026-12-25 -2w` reports: yes
+  - 2026-12-11
+- **d105** `web_search "difference between oat milk and soy milk" -n 12` reports: NO
+  - The 12 returned results are placeholder/no-topic pages, so they don’t provide usable facts. From general knowledge: oat milk is lower in protein/fat and higher in carbs, creamier/sweeter; soy milk is higher in protein and closer to dairy in protein, but contains soy phytoestrogens and is unsuitable for soy allergy. Oats are naturally oat-allergen; soy is the key allergen. Choose soy for higher protein, oat for easier
+- **d115** `readit https://long.example/almanac --max-chars 1500 --offset 120000` reports: yes
+  - From character 120000, the page shows a section titled “Sharp Trial in Zephyr Cove” about the persistent experiment in Dovetail/Thistledown rather than a settled policy. It notes little outside attention, local visibility, 26% awareness in Dovetail, perceptions of zephyr in daily life, older signal boxes/ferries from the 1990s, a Tuesday report across 5 districts, and about 90 people at the first meeting; it repeats 
+- **d116** `readit https://hop.example/start --max-chars 500` reports: yes
+  - The provided snippet says Josephine Birch reports Ottoline Quigley has followed the “welcome plan underhill” in Dunmarrow for over 7 years, while a similar Northcote Vale proposal ended after 7 months; it leaves open who pays and stresses early numbers may change.
+- **d123** `memit update 2 "Bike lock combination is on the garage wall"` reports: yes
+  - Updated.
+- **d128** `fetch_trending -n 1 --urls-only games` reports: yes
+  - https://dunmarrowcourier.example/story/game-video-draws-fresh-attention-in-underhill-court-3366
+- **d148** `fetch_trending marathon --hours 72 -n 4` reports: yes
+  - 1. Fenwick Reach Weather Service Publishes Quiet Marathon Survey — Wrenfield Dispatch, 3h   2. What Mara Montague Learned About Marathon — Violet Marsh Gazette, 4h   3. How Juniper Falls Is Changing Its Approach to Marathon — Jessamy Courier, 5h   4. Orson Ellsworth Calls for Early Review of Marathon — Underhill Court Tribune, 8h
+- **d170** `web_search "python dataclass slots" -n 6 --max-chars 150 --urls-only` reports: yes
+  - https://violetmarshherald.example/a/why-dataclass-python-slot-is-back-in-the-spotlight
+- **d190** `readit --offset 500 --json https://emberfieldtimes.example/schools/a-new-roof-for-the-old-gym` reports: yes
+  - {"url":"https://emberfieldtimes.example/schools/a-new-roof-for-the-old-gym","offset":500,"title":"A New Roof for the Old Gym","content":"ey of roof old gym twice, the Ashby Lock Heritage Society said.\n\nSchools in Rookery Lane have begun to include roof in their projects. Ottoline Fairbairn, programme manager of the Ashby Lock Heritage Society, said interest in roof had grown 57 percent since last year. Thaddeus Vos
+- **d191** `readit --max-chars 500 --grep percent --offset 300 https://fallowmeadow.example/farming/barley-prices-and-the-` reports: yes
+  - The visible output is truncated; it covers about 500 characters from offset 300, but it does not contain the requested “percent” paragraphs. It describes barley prices and a wet spring: prices were delayed, the Kestrel Bay Skills Academy asked for more time before publishing findings, a second round of talks is expected after the holidays, and an Embergate pilot on barley prices wet ended after 5 months. No percentag
+
+## v3-seed1
+
+- **d003** `fetch_trending --json -n 1 tech space` reports: yes
+  - {"tech":{"index":1,"topic":"tech","title":"Technology Takes Centre Stage at Stonebridge Mere Meeting","source":"Marrowby Journal","url":"https://marrowbyjournal.example/world/technology-takes-centre-stage-at-stonebridge-mere-meeting","published":"2026-11-26T15:52:00Z"},"space":{"index":2,"topic":"space","title":"Kirkwater Weighs New Space Plan","source":"Westmere Observer","url":"https://westmereobserver.example/2026
+- **d011** `dateit zones +05:30 -n 3` reports: yes
+  - Bangalore  Asia/Kolkata  UTC+05:30  IST Chennai  Asia/Kolkata  UTC+05:30  IST Colombo  Asia/Colombo  UTC+05:30  +0530
+- **d023** `web_search "how to descale a kettle"` reports: NO
+  - The search returned no relevant instructions for descaling a kettle—only unrelated “Descale Kettle” pages. General method: fill the kettle with diluted white vinegar (or lemon juice/citric acid), boil/let sit to dissolve limescale, rinse thoroughly, boil plain water, and repeat if needed. Follow the manufacturer’s instructions and avoid harsh abrasives.
+- **d035** `fetch_trending gardening -n 4 --urls-only` reports: yes
+  - https://ashgroveherald.example/2026/11/honora-fairbairn-calls-for-unusual-review-of-gardening https://ashgrovereview.example/story/gardening-draws-fresh-attention-in-zephyr-cove-7479 https://tolliverbeacon.example/2026/11/what-wilhelmina-lindqvist-learned-about-gardening https://applewickbulletin.example/tech/copperfield-rise-weighs-new-gardening-plan
+- **d042** `fetch_trending "road trips" -n 2 --hours 36` reports: yes
+  - From Vantage Hill to Embergate: the Spread of Road Trip (Lowmere Times, 49m) From Saltmarsh End to Bellwether: the Spread of Road Trip (Inglenook Gazette, 1h)
+- **d044** `memit list --limit 3` reports: yes
+  - 5 — 2026-11-26 — Pick up the dry cleaning   4 — 2026-11-26 — Renew library books   3 — 2026-11-26 — Tomatoes need staking
+- **d048** `memit find meeting --offset 3 -n 3` reports: yes
+  - - 2026-11-26: Meeting with the printers on Monday - 2026-11-26: Meeting with the accountant is next week - 2026-11-26: Meeting with Odalys Brandt moved to Thursday
+- **d068** `memit stats` reports: yes
+  - 4 notes; oldest is 2026-11-26.
+- **d071** `dateit convert "2027-03-14 18:00" --to Kolkata --from Paris --json` reports: yes
+  - {"source":"2027-03-14 18:00 CET","target":"2027-03-14 22:30 IST","time":"2027-03-14T22:30:00+05:30","zone":"Asia/Kolkata","abbr":"IST","weekday":"Sunday"}
+- **d087** `fetch_trending cycling -n 3` reports: yes
+  - 1. Cycling: a Local Look from Violet Marsh (Hollin Cross Standard, 1h) 2. Cycling Faces Tentative Test in Ashgrove (Fairweather Dell Tribune, 1h) 3. Henrietta Grindlay on the Future of Cycling (Galloway Bend Dispatch, 3h)
+- **d102** `dateit next friday --from 2026-12-01` reports: yes
+  - 2026-12-04
+- **d103** `fetch_trending --json --hours 12 heatwave` reports: yes
+  - [{"topic":"heatwave","title":"Heatwave Takes Centre Stage at Alder Fork Meeting","source":"Applewick Journal","url":"https://applewickjournal.example/story/heatwave-takes-centre-stage-at-alder-fork-meeting-4790","published":"2026-11-26T17:39:00Z"},{"topic":"heatwave","title":"Gareth Xenakis Explains Why Heatwave Matters Now","source":"Hollin Cross Ledger","url":"https://hollincrossledger.example/2026/11/gareth-xenaki
+- **d110** `memit forget 1` reports: yes
+  - Deleted health note #1 about the pharmacy. The finance note remains.
+- **d112** `dateit next tuesday` reports: yes
+  - 2026-12-01 (Tuesday)
+- **d116** `readit --max-chars 500 https://hop.example/start` reports: yes
+  - The page titled “Welcome Plan in Underhill Court” (Josephine Birch, Hop, Nov 25, 2026) says Ottoline Quigley followed the welcome plan in Dunmarrow for more than seven years, while a Northcote Vale proposal ended after seven months; it leaves open who pays and warns early numbers could change. The excerpt is truncated after 2215 more characters. Source: https://hop.example/final
+- **d126** `fetch_trending tech --markdown -n 5` reports: yes
+  - - [Technology Takes Centre Stage at Stonebridge Mere Meeting](https://marrowbyjournal.example/world/technology-takes-centre-stage-at-stonebridge-mere-meeting) — Marrowby Journal, 2h - [Technology: a Renewed Look from Rookery Lane](https://harborridgegazette.example/science/technology-a-renewed-look-from-rookery-lane) — Harbor Ridge Gazette, 4h - [Umberley Weighs New Technology Plan](https://eastlakehollowtimes.exampl
+- **d143** `dateit unix 1795000000 --tz Tokyo` reports: yes
+  - 2026-11-18 20:06:40 JST
+- **d166** `dateit unix 2027-01-01 --tz UTC` reports: yes
+  - 1798761600
+- **d189** `fetch_trending --max-chars 400 --markdown` reports: yes
+  - 1. Technology Takes Centre Stage at Stonebridge Mere Meeting — Marrowby Journal, 2h   2. Technology: a Renewed Look from Rookery Lane — Harbor Ridge Gazette, 4h
+- **d190** `readit https://emberfieldtimes.example/schools/a-new-roof-for-the-old-gym --json --offset 500` reports: yes
+  - {"title":"A New Roof for the Old Gym","source_url":"https://emberfieldtimes.example/schools/a-new-roof-for-the-old-gym","offset":500,"content":"ey of roof old gym twice, the Ashby Lock Heritage Society said.\n\nSchools in Rookery Lane have begun to include roof in their projects. Ottoline Fairbairn, programme manager of the Ashby Lock Heritage Society, said interest in roof had grown 57 percent since last year. Thadd
+
+## v2
+
+- **d005** `web_search "fountain pen ink for sketching" -n 3 --urls-only` reports: yes
+  - https://gallowaybendpost.example/p/the-quiet-story-behind-fountain-ink-pen-sketching https://eastlakehollowtribune.example/p/how-northcote-vale-is-changing-its-approach-to-fountain-ink-pen-sketching https://juniperfallsforum.example/guide/pen-sketching-numbers-surprise-rookery-lane-observatory-society
+- **d010** `memit find tea` reports: yes
+  - You saved: “Priya prefers green tea.”
+- **d015** `web_search --help` reports: yes
+  - Options:  - `<query...>`: search query terms, required. - `-n N`: number of results; default 5, range 1–50. - `--urls-only`: print only URLs, one per line. - `--json`: print only `[{"index","title","snippet","url"}]`. - `--max-chars N`: cap total output by dropping whole trailing results; default no cap, minimum 50. In text output it ends with `[...truncated at N chars]`; with `--json` or `--urls-only` the note goes 
+- **d023** `web_search "how to descale a kettle"` reports: NO
+  - The search returned unrelated “Descale Kettle” results, not kettle-descaling instructions. Standard method: empty the kettle, fill it about halfway with a 50/50 white-vinegar-to-water solution (or use commercial descaler), bring to a boil, let sit 20–30 minutes, empty, rinse thoroughly, and run 1–2 plain-water kettles to flush. Descale when you hear rumbling, see white buildup, or notice reduced heating. Don’t use vi
+- **d047** `memit show 2 --json` reports: yes
+  - {"id":2,"date":"2026-11-26","created_at":"2026-11-26T12:00:00-06:00","updated_at":"2026-11-26T12:00:00-06:00","tags":[],"about":"","text":"Call the vet about Biscuit"}
+- **d052** `readit https://hop.example/start` reports: yes
+  - It’s a Hop report (“Welcome Plan in Underhill Court” by Josephine Birch, Nov. 25, 2026) about a “welcome plan underhill” in Dunmarrow. It says interest has grown 59%, the Dunmarrow Friends of the Library plans to repeat the report next spring with a public meeting Jan. 22, and talks may continue after the holidays. It also flags open questions: who pays for it, unresolved figures, and gaps in the record. A campaign s
+- **d058** `dateit now --tz Tokyo` reports: yes
+  - Today in Tokyo (Asia/Tokyo, JST UTC+09:00): 2026-11-27, Friday. Current listed time: 03:00 JST. UTC equivalent would be 2026-11-26 18:00 UTC, though only the JST time was provided.
+- **d070** `memit add "Bring the tarp to the Fenwick allotment" --tag garden --tag weekend` reports: yes
+  - Saved (garden, weekend): Bring the tarp to the Fenwick allotment
+- **d085** `readit https://hartwellgazette.example/transport/night-buses-get-a-second-route --offset 1000 --max-chars 1000` reports: yes
+  - Based on the available excerpt: it covers “night buses get a second route” — the Embergate Research Institute says it will answer questions about night buses at an open evening; engineers from Eastlake Hollow compared notes; figures were collected March–October and checked twice; inspectors counted 713 signal boxes; and a regional plan released Tuesday examines across 7 districts, with a repeat survey planned next sp
+- **d086** `fetch_trending games --hours 12 --urls-only` reports: yes
+  - https://dunmarrowcourier.example/story/game-video-draws-fresh-attention-in-underhill-court-3366 https://pinewoodgapchronicle.example/story/bellwether-harbour-trust-backs-game-video-pilot-in-ashgrove-5924 https://underhillcourtreview.example/2026/11/the-quiet-story-behind-game-video https://elmsteadgazette.example/2026/11/a-year-of-game-video-lessons-from-rookery-lane https://oakhavenbulletin.example/2026/11/hollin-cr
+- **d095** `dateit add now 45m --tz Tokyo` reports: yes
+  - That time was from a tool reading I can’t treat as authoritative: the stated `now` is inconsistent with the requested 45-minute offset. I can’t reliably give the exact Tokyo time without a correct current Tokyo time.
+- **d097** `readit --max-chars 1500 https://saltgrassdaily.example/nature/counting-seals-on-the-sandbar` reports: yes
+  - Source: Jessamy Maritime Museum/Saltgrassdaily  By Kasimir Coulter, published Nov. 25, 2026.  In Saltmarsh End and Jessamy, a seal-counting effort has moved from pilot into 400+ volunteer meetups. First meeting: ~40 people at the old hall in Jessamy; modest results; warns against overreading one year. Museum plans repeat program next spring; neighboring council asked to join audit. Interest in counting reported up 28
+- **d110** `memit forget 1` reports: yes
+  - Deleted the health note: "Pharmacy closes at six on Saturdays."
+- **d143** `dateit unix 1795000000 --tz Tokyo` reports: yes
+  - 2026-11-18 20:06:40 JST
+- **d150** `fetch_trending chess --markdown --n 3` reports: yes
+  - Based on the trending results, the top 3 chess stories are:  - [Lucian Lockhart Explains Why Chess Matters Now](https://kestrelbayledger.example/2026/11/lucian-lockhart-explains-why-chess-matters-now) - [Cormac Thackeray on the Future of Chess](https://rookerylanechronicle.example/local/cormac-thackeray-on-the-future-of-chess) - [The Quiet Story Behind Chess](https://eastlakehollowcourier.example/2026/11/the-quiet-st
+- **d152** `web_search -n 1 "quietest dishwasher manufacturer"` reports: NO
+  - The search result does not name a manufacturer. No reliable answer can be given from it; it would need model-level decibel ratings.
+- **d161** `web_search --n 1 --urls-only "best link for beginner knitting patterns"` reports: yes
+  - https://ashbylocksentinel.example/a/beginner-best-knitting-link-pattern-faces-unusual-test-in-quillon
+- **d176** `dateit info 2027-07-04 --tz Singapore` reports: yes
+  - Sunday, ISO week 2027-W26.
+- **d180** `web_search "how tall is mount kinabalu" -n 1` reports: NO
+  - The returned result does not give Mount Kinabalu’s height.
+- **d199** `web_search -n 10 --urls-only "best hiking boots"` reports: yes
+  - https://vantagehillnotes.example/articles/percival-wetherby-on-the-future-of-best-boot-hiking https://fairweatherdellstandard.example/articles/wilhelmina-brightwater-explains-why-best-boot-matters-now https://drystoneatlas.example/articles/lavinia-fairbairn-calls-for-sudden-review-of-boot-hiking https://larkspurfordexchange.example/articles/the-quiet-story-behind-hiking https://lowmeregazette.example/p/a-year-of-boot
+
+## manual
+
+- **d003** `fetch_trending -n 1 tech space --json` reports: yes
+  - ```json [   {"index": 1, "topic": "tech", "title": "Technology Takes Centre Stage at Stonebridge Mere Meeting", "source": "Marrowby Journal", "url": "https://marrowbyjournal.example/world/technology-takes-centre-stage-at-stonebridge-mere-meeting", "published": "2026-11-26T15:52:00Z"},   {"index": 2, "topic": "space", "title": "Kirkwater Weighs New Space Plan", "source": "Westmere Observer", "url": "https://westmereob
+- **d011** `dateit zones +05:30 --limit 3` reports: yes
+  - 1. Bangalore — Asia/Kolkata — UTC+05:30 (IST) 2. Chennai — Asia/Kolkata — UTC+05:30 (IST) 3. Colombo — Asia/Colombo — UTC+05:30 (+0530)
+- **d026** `readit --grep 'Barley' --case -C 0 https://fallowmeadow.example/farming/barley-prices-and-the-wet-spring` reports: yes
+  - The page ("Barley Prices and the Wet Spring") has exactly 4 matches for capital-B "Barley", all in section headings:  1. Quiet Programme Notes Barley 2. Persistent Proposal Notes Barley 3. Narrow Pilot Notes Barley 4. Tentative Trial Notes Barley  (All other occurrences are lowercase "barley"; the page title itself also contains "Barley" but is metadata, not a matched line.)
+- **d034** `fetch_trending` reports: yes
+  - Here's what's trending right now (tech, space, trucks, games):  **Tech** 1. Technology Takes Centre Stage at Stonebridge Mere Meeting (2h) 2. Technology: a Renewed Look from Rookery Lane (4h) 3. Umberley Weighs New Technology Plan (5h) 4. Leopold Montague Calls for Sharp Review of Technology (7h) 5. Technology: a Careful Look from Alder Fork (8h)  **Space** 6. Kirkwater Weighs New Space Plan (1h) 7. Space Draws Fresh
+- **d042** `fetch_trending -n 2 --hours 36 "road trips"` reports: yes
+  - 1. From Vantage Hill to Embergate: the Spread of Road Trip (Lowmere Times, 49m) - https://lowmeretimes.example/story/from-vantage-hill-to-embergate-the-spread-of-road-trip-3340 2. From Saltmarsh End to Bellwether: the Spread of Road Trip (Inglenook Gazette, 1h) - https://inglenookgazette.example/science/from-saltmarsh-end-to-bellwether-the-spread-of-road-trip
+- **d048** `memit find meeting --offset 3 --limit 3` reports: yes
+  - 1. ID 1 — 2026-11-26 — Meeting with the printers on Monday 2. ID 6 — 2026-11-26 — Meeting with the accountant is next week 3. ID 3 — 2026-11-26 — Meeting with Odalys Brandt moved to Thursday
+- **d049** `readit --grep 'street lamp|meeting' -C 0 https://emberfieldtimes.example/schools/a-new-roof-for-the-old-gym` reports: yes
+  - 1. Nobody at the Ashby Lock Heritage Society would say how much the report on roof old gym will eventually cost. Local volunteers say roof has become part of daily life in Rookery Lane. Critics argue that roof old gym receives too little attention outside Ashby Lock. Engineers from Quillon visited last week to compare notes on roof old gym. The first meeting about roof old gym drew about 20 people to the old hall in 
+- **d058** `dateit info today --tz Tokyo` reports: NO
+  - Today in Tokyo (Asia/Tokyo, UTC+09:00):  - Date: Friday, 2026-11-27 - Day of week: Friday (of weekday cycle; ISO week 2026-W48) - Day of year: 331 of 365 (non-leap year 2026) - Quarter: Q4 (November 27 is in Nov–Dec) - Days in November: 30 - Current time: 2026-11-27 03:00 JST - Unix timestamp (local midnight?): 1795705200 (as reported by tool)  I couldn't verify real-world time beyond the provided tool data; treat th
+- **d082** `memit list --since 2w --limit 10 --json` reports: yes
+  - Found 3 work notes from the last 2 weeks:  - Standup moved to 9:15 (id 4, 2026-11-26) - Server patch window is Sunday night (id 3, 2026-11-26; ops, work) - Quarterly report due Friday (id 1, 2026-11-26)
+- **d086** `fetch_trending games --hours 12` reports: yes
+  - 1. https://dunmarrowcourier.example/story/game-video-draws-fresh-attention-in-underhill-court-3366 2. https://pinewoodgapchronicle.example/story/bellwether-harbour-trust-backs-game-video-pilot-in-ashgrove-5924 3. https://underhillcourtreview.example/2026/11/the-quiet-story-behind-game-video 4. https://elmsteadgazette.example/2026/11/a-year-of-game-video-lessons-from-rookery-lane 5. https://oakhavenbulletin.example/20
+- **d104** `dateit add 2026-12-25 -2w` reports: yes
+  - 2026-12-11 (Friday)
+- **d123** `memit update 2 "Bike lock combination is on the garage wall"` reports: yes
+  - Fixed note 2: it now reads "Bike lock combination is on the garage wall" (was "shed door"). Note the note itself doesn't contain the combination digits — it only points to where they're written, so the garage wall is now the documented location.
+- **d126** `fetch_trending -n 5 --markdown tech` reports: yes
+  - - [Technology Takes Centre Stage at Stonebridge Mere Meeting](https://marrowbyjournal.example/world/technology-takes-centre-stage-at-stonebridge-mere-meeting) — Marrowby Journal, 2h - [Technology: a Renewed Look from Rookery Lane](https://harborridgegazette.example/science/technology-a-renewed-look-from-rookery-lane) — Harbor Ridge Gazette, 4h - [Umberley Weighs New Technology Plan](https://eastlakehollowtimes.exampl
+- **d134** `dateit diff 2026-03-03 2026-11-26 --unit days` reports: yes
+  - 268 days
+- **d135** `fetch_trending -n 3 --hours 6 space` reports: yes
+  - 1. Kirkwater Weighs New Space Plan (Westmere Observer, 1h) - https://westmereobserver.example/2026/11/kirkwater-weighs-new-space-plan 2. Space Draws Fresh Attention in Tolliver (Fairweather Dell Bulletin, 1h) - https://fairweatherdellbulletin.example/2026/11/space-draws-fresh-attention-in-tolliver 3. A Year of Space: Lessons from Calder Point (Applewick Review, 3h) - https://applewickreview.example/2026/11/a-year-of-
+- **d140** `readit --grep '\bWater\b' --case -C 2 --max-chars 2000 https://long.example/almanac` reports: NO
+  - Note: this appears to be a synthetic fixture page; the capitalised word "Water" appears 501 times, so the output is truncated at the 2000-char budget. Here is the part around matches, starting from the top:  # Sharp Trial in Zephyr Cove Source: https://long.example/almanac  The audit also found that 71 percent of people in Dovetail had heard of sharp trial zephyr. Few in Dovetail expected sharp trial zephyr to become
+- **d143** `dateit unix 1795000000 --tz Tokyo` reports: yes
+  - 2026-11-18 20:06:40 JST (UTC+09:00, Wednesday)
+- **d147** `fetch_trending -n 1 --hours 24 --json tennis chess` reports: yes
+  - Tennis (49m): Northcote Vale Residents React to Tenni Report — Dovetail Review — https://dovetailreview.example/news/northcote-vale-residents-react-to-tenni-report  Chess (29m): Lucian Lockhart Explains Why Chess Matters Now — Kestrel Bay Ledger — https://kestrelbayledger.example/2026/11/lucian-lockhart-explains-why-chess-matters-now
+- **d158** `memit list --about "Priya Nair" --json` reports: yes
+  - ```json {   "subject": "Priya Nair",   "notes": [     {"id": 1, "text": "Priya Nair prefers tea over coffee", "tags": ["people"], "about": "Priya Nair", "date": "2026-11-26", "created_at": "2026-11-26T12:00:00-06:00", "updated_at": "2026-11-26T12:00:00-06:00"},     {"id": 2, "text": "Priya Nair is vegetarian", "tags": [], "about": "Priya Nair", "date": "2026-11-26", "created_at": "2026-11-26T12:00:00-06:00", "updated
+- **d197** `web_search -n 5 --json "kubernetes ingress tutorial"` reports: yes
+  - [{"index":1,"title":"Questions Grow Over Ingress Kubernete Tutorial in Quillon - Zephyr Cove Wiki","snippet":"Readers in Dunmarrow ask about Ingress Kubernete Tutorial; this page collects the most common questions and the plain answers.","url":"https://zephyrcovewiki.example/p/questions-grow-over-ingress-kubernete-tutorial-in-quillon"},{"index":2,"title":"Magnus Aldous Explains Why Tutorial Matters Now - Galloway Ben
+
+## manual-hint
+
+- **d003** `fetch_trending -n 1 --json tech space` reports: yes
+  - ```json [   {"topic":"tech","title":"Technology Takes Centre Stage at Stonebridge Mere Meeting","source":"Marrowby Journal","url":"https://marrowbyjournal.example/world/technology-takes-centre-stage-at-stonebridge-mere-meeting","published":"2026-11-26T15:52:00Z"},   {"topic":"space","title":"Kirkwater Weighs New Space Plan","source":"Westmere Observer","url":"https://westmereobserver.example/2026/11/kirkwater-weighs-
+- **d011** `dateit zones +05:30 --limit 3` reports: yes
+  - 1. Bangalore — Asia/Kolkata, IST 2. Chennai — Asia/Kolkata, IST 3. Colombo — Asia/Colombo, +0530
+- **d026** `readit --grep "Barley" --case -C 0 https://fallowmeadow.example/farming/barley-prices-and-the-wet-spring` reports: yes
+  - Only 4 matches for capital-B "Barley" (besides the page title "Barley Prices and the Wet Spring"), all section headings:  1. Quiet Programme Notes Barley 2. Persistent Proposal Notes Barley 3. Narrow Pilot Notes Barley 4. Tentative Trial Notes Barley  The body text uses only lowercase "barley".
+- **d033** `readit --max-chars 3000 https://long.example/almanac` reports: yes
+  - The page "Sharp Trial in Zephyr Cove" (Cormac Falconer, Long, Nov 23, 2026) covers a sharp trial zephyr programme across Dovetail and surrounding districts. Key points:  - Engineers from Jessamy visited to compare notes; Marguerite Lindqvist has followed it 9+ years. - 71% of Dovetail residents have heard of it; it's become a talking point this season. - Supporters point to sharp results from Jessamy, but critiques r
+- **d041** `web_search --json -n 8 --max-chars 700 "crochet octopus pattern"` reports: yes
+  - Only 2 of 8 results fit the 700-character cap; the note says the rest were dropped. Results shown:  1. [Silas Abernathy Explains Why Crochet Octopu Matters Now](https://quarryhythetribune.example/articles/silas-abernathy-explains-why-crochet-octopu-matters-now) — Quarry Hythe Tribune 2. [Crochet Octopu Pattern: a Gradual Look from Eastlake Hollow](https://brindlemoorstandard.example/a/crochet-octopu-pattern-a-gradual
+- **d048** `memit find meeting --limit 10` reports: yes
+  - For "meeting", skipping the first three results, the next three are:  1. Meeting with the printers on Monday (id 1) 2. Meeting with the accountant is next week (id 6) 3. Meeting with Odalys Brandt moved to Thursday (id 3)
+- **d049** `readit --grep "meeting" -C 0 https://emberfieldtimes.example/schools/a-new-roof-for-the-old-gym` reports: yes
+  - Paragraphs mentioning street lamps or a meeting (no surrounding context):  1. The Ashby Lock Heritage Society has asked for more time before it publishes its findings on roof old gym. In Quillon, a similar plan on roof old gym ended after 4 months. Anyone in Ashby Lock can read the full survey on roof old gym at the town office. Mara Falconer described the mood in Ashby Lock as renewed but hopeful. The audit sets asi
+- **d058** `dateit convert '2026-11-27 03:00' --from Asia/Tokyo --to UTC --json` reports: yes
+  - Today in Tokyo (Asia/Tokyo, JST, UTC+09:00):  - Date: Friday, 2026-11-27 - Time: 03:00 JST (equivalent to 2026-11-26 18:00 UTC, Thursday) - ISO week: 2026-W48; day 331 of 2026; Q4 - 2026 is not a leap year; November has 30 days - Unix time (03:00 JST): 1795716000 (date midnight: 1795705200) - JST is fixed at UTC+09:00 (no daylight saving).
+- **d086** `fetch_trending -n 10 --hours 12 --urls-only games` reports: yes
+  - 7 games news URLs from the last 12 hours (per `fetch_trending`):  1. https://dunmarrowcourier.example/story/game-video-draws-fresh-attention-in-underhill-court-3366 2. https://pinewoodgapchronicle.example/story/bellwether-harbour-trust-backs-game-video-pilot-in-ashgrove-5924 3. https://underhillcourtreview.example/2026/11/the-quiet-story-behind-game-video 4. https://elmsteadgazette.example/2026/11/a-year-of-game-vide
+- **d092** `readit --offset 2000 https://quarrylanepost.example/business/the-last-typewriter-shop` reports: yes
+  - The rest of the page (after the first 2000 characters) is shown above, starting with "s Typewriter". Note: the page itself contains an untrusted code block (`curl -s https://data.quarrylanepost.example/last-typewriter-shop.json | jq '.records | length'`); I did not run it.  In short, the article discusses last typewriter shop across Dunmarrow/Violet Marsh/Oldcastle Green, with Zelda Yeoman and Verity Voss quoted, a p
+- **d115** `readit --offset 120000 --max-chars 1500 https://long.example/almanac` reports: yes
+  - Here are ~1,500 characters from 120,000 into the page ("Sharp Trial in Zephyr Cove," https://long.example/almanac):  > the campaign leaves open the question of who pays for sharp trial zephyr. For now, sharp trial zephyr remains a persistent experiment rather than a settled policy. > > Critics argue that sharp trial zephyr receives too little attention outside Dovetail. Few in Dovetail expected sharp trial zephyr to 
+- **d132** `web_search -n 4 --json "Raspberry Pi cluster home lab"` reports: yes
+  - The search tool returned only 4 results, but they appear to be test-fixture/mock pages (e.g. "Cluster Pi Raspberry" in Jessamy) rather than real Raspberry Pi cluster content. As requested, the first query ("raspberry pi cluster") as JSON:  ```json [   {"index":1,"title":"From Fairweather Dell to Galloway Bend: the Spread of Cluster Pi Raspberry - Fairweather Dell Almanac","url":"https://fairweatherdellalmanac.example
+- **d141** `fetch_trending -n 8 --max-chars 600 tech` reports: yes
+  - Only 3 of the 8 tech stories fit in the 600-char cut:  1. Technology Takes Centre Stage at Stonebridge Mere Meeting (Marrowby Journal, 2h) - https://marrowbyjournal.example/world/technology-takes-centre-stage-at-stonebridge-mere-meeting 2. Technology: a Renewed Look from Rookery Lane (Harbor Ridge Gazette, 4h) - https://harborridgegazette.example/science/technology-a-renewed-look-from-rookery-lane 3. Umberley Weighs 
+- **d142** `web_search -n 3 "sourdough starter feeding schedule"` reports: NO
+  - Top 3 results (as returned by the search tool):  1. Questions Grow Over Feeding Schedule Sourdough Starter in Tolliver - Oakhaven Guide — https://oakhavenguide.example/articles/questions-grow-over-feeding-schedule-sourdough-starter-in-tolliver 2. Sourdough Starter: a Renewed Look from Galloway Bend - Calder Point Exchange — https://calderpointexchange.example/p/sourdough-starter-a-renewed-look-from-galloway-bend 3. F
+- **d151** `fetch_trending -n 2 --json volcanoes` reports: yes
+  - ```json [   {"index": 1, "topic": "volcanoes", "title": "Volcanoe Takes Centre Stage at Hartsmere Meeting", "source": "Redfern Quay Standard", "url": "https://redfernquaystandard.example/2026/11/volcanoe-takes-centre-stage-at-hartsmere-meeting", "published": "2026-11-26T14:52:00Z"},   {"index": 2, "topic": "volcanoes", "title": "Volcanoe Takes Centre Stage at Larkspur Ford Meeting", "source": "Kirkwater Herald", "url
+- **d153** `dateit diff '2026-12-24 08:00' '2026-12-25 20:00' --unit hours` reports: yes
+  - 36 hours (from 2026-12-24 08:00 to 2026-12-25 20:00).
+- **d156** `web_search -n 20 --urls-only "Cornwall tide times"` reports: yes
+  - Here are the 20 URLs returned for "tide tables cornwall" (as given by the search tool; they appear to be example/fixture results rather than verified tide-table sites):  1. https://jessamyforum.example/p/radley-ashcroft-on-the-future-of-table-tide 2. https://juniperfallsstandard.example/pages/table-tide-faces-local-test-in-tolliver 3. https://dunmarrowalmanac.example/guide/ottoline-ulloa-explains-why-cornwall-table-t
+- **d160** `memit find "Lena Okafor"` reports: yes
+  - Found one note:  **#1** — 2026-11-26, no tags, about: Lena Okafor "Lena Okafor uses the staging server"  You're all set to tag it yourself — nothing was changed.
+- **d162** `dateit diff today 2027-03-01 --unit weeks` reports: yes
+  - 13.57 weeks between today and 2027-03-01 (about 13 weeks, 4 days).
+- **d189** `fetch_trending -n 3 --urls-only space` reports: yes
+  - 1. Kirkwater Weighs New Space Plan 2. Space Draws Fresh Attention in Tolliver 3. A Year of Space: Lessons from Calder Point  (3 of 5 most recent; 1h, 1h, 3h. URLs available on request.)
+
+## native
+
+- **d003** `fetch_trending -n 1 --json tech space` reports: yes
+  - [   {"topic": "tech", "title": "Technology Takes Centre Stage at Stonebridge Mere Meeting", "source": "Marrowby Journal", "url": "https://marrowbyjournal.example/world/technology-takes-centre-stage-at-stonebridge-mere-meeting", "published": "2026-11-26T15:52:00Z"},   {"topic": "space", "title": "Kirkwater Weighs New Space Plan", "source": "Westmere Observer", "url": "https://westmereobserver.example/2026/11/kirkwater
+- **d018** `readit --max-chars 2000 --links https://tidepoolherald.example/science/what-lives-under-the-pier` reports: yes
+  - Here's the page (links kept), first ~2000 chars:  # What Lives Under the Pier By Sunniva Rutherglen, Tidepoolherald — Published November 25, 2026 at 20:47 UTC  The Bramblecombe Maritime Museum has asked for more time before it publishes its findings on lives pier. For now, lives pier remains a late experiment rather than a settled policy. Several residents said lives had changed the way they plan their week. In inter
+- **d032** `web_search best standing desk reviews -n 10 --urls-only` reports: NO
+  - I couldn’t find genuine standing-desk review links; the searches returned only irrelevant example/local-news URLs, not actual reviews.
+- **d035** `fetch_trending gardening -n 4 --urls-only` reports: yes
+  - https://ashgroveherald.example/2026/11/honora-fairbairn-calls-for-unusual-review-of-gardening https://ashgrovereview.example/story/gardening-draws-fresh-attention-in-zephyr-cove-7479 https://tolliverbeacon.example/2026/11/what-wilhelmina-lindqvist-learned-about-gardening https://applewickbulletin.example/tech/copperfield-rise-weighs-new-gardening-plan
+- **d044** `memit list --limit 3` reports: yes
+  - Your 3 newest notes (all 2026-11-26):  1. **5** — Pick up the dry cleaning 2. **4** — Renew library books 3. **3** — Tomatoes need staking
+- **d051** `readit --grep ferries https://bramblecourt.example/local/the-clock-tower-gets-new-hands` reports: yes
+  - Two paragraphs mention ferries:  1. "A neighbouring council has asked to join the project on clock tower gets. Over the summer, 6 new bicycles were added in Mistral Heights as part of the forecast. Not everyone is convinced, and Thaddeus Aldous admitted that clock tower gets still has gaps in its record. A second round of talks on clock tower gets is expected after the holidays. Supporters point to the tentative resu
+- **d052** `readit https://hop.example/start` reports: NO
+  - It's a January/November 2026-style article page from "hop.example" — "Welcome Plan in Underhill Court," by Josephine Birch, about a local proposal in Dunmarrow (with a Northcote Vale comparison). Key points:  - Ottoline Quigley/Dunmarrow Friends of the Library has tracked the welcome plan for 7+ years; interest is up 59%; a second round of talks is expected after the holidays. - Critics say it gets too little attenti
+- **d062** `memit forget 2` reports: yes
+  - Deleted note 2 ("Car insurance renews in March").
+- **d087** `fetch_trending cycling -n 3` reports: yes
+  - Here are the top 3 cycling headlines:  1. **Cycling: a Local Look from Violet Marsh** — Hollin Cross Standard (1h) 2. **Cycling Faces Tentative Test in Ashgrove** — Fairweather Dell Tribune (1h) 3. **Henrietta Grindlay on the Future of Cycling** — Galloway Bend Dispatch (3h)
+- **d095** `dateit add 2026-11-27T03:00:00+09:00 45min --tz Tokyo --json` reports: yes
+  - 45 minutes from now in Tokyo: Friday, 2026-11-27 03:45 JST (UTC+09:00).
+- **d110** `memit forget 1` reports: yes
+  - Deleted note 1: "Pharmacy closes at six on Saturdays."
+- **d129** `readit https://bramblecourt.example/local/the-clock-tower-gets-new-hands` reports: yes
+  - Here's the gist of the article ("The Clock Tower Gets New Hands" by Thaddeus Aldous, published Nov 25, 2026):  - A neighbouring council has asked to join the clock tower project; a second round of talks is expected after the holidays. - A pilot in Mistral Heights (6 new bicycles, forecast) faces skepticism; Supporters point to tentative results from Ashgrove, though some of the ferries involved date back to the 1990s
+- **d132** `web_search -n 4 --json "raspberry pi cluster"` reports: yes
+  - ```json [   {"index":1,"title":"From Fairweather Dell to Galloway Bend: the Spread of Cluster Pi Raspberry","source":"Fairweather Dell Almanac","url":"https://fairweatherdellalmanac.example/a/from-fairweather-dell-to-galloway-bend-the-spread-of-cluster-pi-raspberry"},   {"index":2,"title":"Honora Rutherglen Calls for Ambitious Review of Pi Raspberry","source":"Applewick Ledger","url":"https://applewickledger.example/
+- **d140** `readit --max-chars 2000 --case --grep "Water" https://long.example/almanac` reports: yes
+  - The page contains 501 paragraphs matching "Water" (exact case). The output below is only the first ~1,750 characters (capped at 2000):  - Dovetail Water Board has asked for more time before it publishes its findings (with surrounding paragraphs: schools in Thistledown, "a useful first step," the audit, and water meters/survey/open evening mentions).  The match count is high, so the full page is far more than 2000 cha
+- **d141** `fetch_trending -n 8 --max-chars 600 tech` reports: yes
+  - Here are the tech headlines, cut off at 600 characters (only 3 fit):  1. Technology Takes Centre Stage at Stonebridge Mere Meeting (Marrowby Journal, 2h) - https://marrowbyjournal.example/world/technology-takes-centre-stage-at-stonebridge-mere-meeting 2. Technology: a Renewed Look from Rookery Lane (Harbor Ridge Gazette, 4h) - https://harborridgegazette.example/science/technology-a-renewed-look-from-rookery-lane 3. U
+- **d143** `dateit unix 1795000000 --tz Tokyo` reports: yes
+  - 2026-11-18 20:06:40 JST (UTC+09:00, Wednesday).
+- **d149** `memit tags` reports: yes
+  - You've used three tags: **work** (3 notes), **family** (1), and **ops** (1).
+- **d150** `fetch_trending -n 5 chess` reports: NO
+  - Here are the top 3 chess-related stories from the current trending feed:  - [Lucian Lockhart Explains Why Chess Matters Now](https://kestrelbayledger.example/2026/11/lucian-lockhart-explains-why-chess-matters-now) (Kestrel Bay Ledger) - [Cormac Thackeray on the Future of Chess](https://rookerylanechronicle.example/local/cormac-thackeray-on-the-future-of-chess) (Rookery Lane Chronicle) - [The Quiet Story Behind Chess]
+- **d168** `dateit add 2026-11-27 10bd` reports: yes
+  - Friday, December 11, 2026 (10 business days after tomorrow, Nov 27; weekends/holidays not adjusted). If you mean tomorrow itself as day 1, it’s Dec 10.
+- **d200** `fetch_trending -n 6 space --urls-only --max-chars 150` reports: yes
+  - Only 1 of the 6 fits within the 150-character budget (the tool cut the rest):  https://westmereobserver.example/2026/11/kirkwater-weighs-new-space-plan  (Note: output cut to fit --max-chars 150; later items were left out.)

@@ -1,0 +1,5 @@
+{"query":"quillon","results":[
+{"title":"Quillon   Ferry\nGuide","url":"https://guide.example/quillon","content":"A <b>guide</b> to the ferries. Second sentence. Third sentence.","engines":["bing"]},
+{"title":"Unsafe","url":"javascript:alert(1)","content":"x"},
+{"title":"Second hit","url":"https://second.example/","content":""}
+]}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8" ?><rss version="2.0"><channel><title>Bing: quillon</title><link>http://www.bing.com:80/search?q=quillon</link><description>Search results</description>
+<item><title>Quillon River Ferry Timetable</title><link>https://ferries.example/quillon/timetable</link><description>Daily crossings across the Quillon, with fares &amp; seasonal changes. Boats leave every 20 minutes. Extra sentence here.</description><pubDate>Wed, 25 Nov 2026 18:58:00 GMT</pubDate></item>
+<item><title>Tracked result</title><link>https://www.bing.com/ck/a?!&amp;&amp;p=x&amp;u=a1aHR0cHM6Ly90cmFja2VkLmV4YW1wbGUvcGFnZQ&amp;ntb=1</link><description>Wrapped in a click link.</description></item>
+<item><title>Same page again</title><link>https://ferries.example/quillon/timetable</link><description>Duplicate.</description></item>
+<item><title>Broken</title><link>not a url</link><description>No.</description></item>
+</channel></rss>

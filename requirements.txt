@@ -1,0 +1,6 @@
+# The Tinker cookbook at release 2026-11-20 plus one commit that adds the earlier trained-tools recipe,
+# which this study imports its data format and system prompt from.
+tinker-cookbook @ git+https://github.com/shoemoney/tinker-cookbook@4c19f92856e8b3a82204e31a58c6244c043f3078
+numpy
+pytest
+pytest-asyncio

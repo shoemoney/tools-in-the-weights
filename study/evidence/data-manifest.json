@@ -1,0 +1,83 @@
+{
+  "placeholder_answers": false,
+  "counts": {
+    "train": 3996,
+    "valid": 399,
+    "test": 399
+  },
+  "kinds": {
+    "train": {
+      "chain": 480,
+      "notool": 1000,
+      "single": 1957,
+      "recover": 240,
+      "continue": 119,
+      "followup": 200
+    },
+    "valid": {
+      "notool": 100,
+      "single": 195,
+      "continue": 12,
+      "recover": 24,
+      "chain": 48,
+      "followup": 20
+    },
+    "test": {
+      "notool": 100,
+      "recover": 24,
+      "followup": 20,
+      "single": 195,
+      "chain": 48,
+      "continue": 12
+    }
+  },
+  "commands_run": 4390,
+  "reference_commands_exiting_2": 0,
+  "first_reference_exit_codes": {
+    "0": 3306,
+    "1": 163,
+    "3": 125
+  },
+  "all_command_exit_codes": {
+    "0": 4099,
+    "1": 163,
+    "3": 128
+  },
+  "rejected_and_redrawn": {},
+  "first_failures": [],
+  "left_out_no_clean_answer": [
+    "give me the first 1000 characters of https://umberleylibrary.example/2026/11/what-the-tide-tables-do-not-show",
+    "hey, the newest mars rovers items, JSON only asap",
+    "mentions of Oldcastle Green Community Fund in https://rookerylanereview.example/story/inside-the-ferry-timetable-debate-9737, 1 lines around each",
+    "pull Tobias Radcliffe out of https://inglenookguide.example/features/how-glaciers-carve-valleys with 3 lines before and after",
+    "um, look for Whinmoor Heritage Society on https://vantagehilldispatch.example/features/meet-the-volunteers-who-count-owls and include 2 lines either side",
+    "which lines of https://foxhollowexchange.example/culture/trail-closures-and-what-they-mean-for-hikers talk about Yarrow Bridge Engineering Guild?"
+  ],
+  "flags_in_conversations": {
+    "-n": 480,
+    "--urls-only": 413,
+    "--max-chars": 190,
+    "--tag": 179,
+    "--json": 171,
+    "--offset": 143,
+    "--from": 140,
+    "--tz": 133,
+    "--about": 100,
+    "--grep": 87,
+    "--hours": 75,
+    "--n": 74,
+    "--to": 66,
+    "--unit": 55,
+    "--links": 44,
+    "--markdown": 38,
+    "-C": 26,
+    "--since": 25,
+    "--limit": 11
+  },
+  "seconds": 120.0,
+  "files": {
+    "train.jsonl": "71e4a185c759ba344eba6fca5260b831caed68f3edf1bf361801a9f82780ac55",
+    "valid.jsonl": "d54618329d1b28afdb2c575e122d95e36eafaeed06aa7c709bb99d5f4eda54ff",
+    "test.jsonl": "95899dc1157cdbb0872c54b3dd7d5351409a17137991383ef67c532ed09a7310"
+  }
+}

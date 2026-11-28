@@ -1,0 +1,100 @@
+{
+  "placeholder_answers": false,
+  "files": {
+    "train.r3.jsonl": {
+      "checked": 3315,
+      "failing": 368,
+      "repaired": 170,
+      "still_failing_left_as_they_were": 198,
+      "failing_by_tool": {
+        "readit": 50,
+        "web_search": 248,
+        "dateit": 17,
+        "fetch_trending": 26,
+        "memit": 27
+      },
+      "checked_by_tool": {
+        "memit": 677,
+        "dateit": 919,
+        "fetch_trending": 456,
+        "readit": 795,
+        "web_search": 468
+      },
+      "sha256": "b01575891f7a07bb6de8a525077d0324aedc07ffd3ad380418a1e14ff6beb356"
+    },
+    "valid.r3.jsonl": {
+      "checked": 331,
+      "failing": 34,
+      "repaired": 14,
+      "still_failing_left_as_they_were": 20,
+      "failing_by_tool": {
+        "web_search": 23,
+        "readit": 6,
+        "fetch_trending": 2,
+        "dateit": 1,
+        "memit": 2
+      },
+      "checked_by_tool": {
+        "web_search": 51,
+        "readit": 79,
+        "dateit": 100,
+        "memit": 53,
+        "fetch_trending": 48
+      },
+      "sha256": "52054596ae75c2316fbbfd7d7fc5dcdf86622fa522b2dad3ef3af8a5e608c578"
+    },
+    "train2.r3.jsonl": {
+      "checked": 1899,
+      "failing": 44,
+      "repaired": 13,
+      "still_failing_left_as_they_were": 31,
+      "failing_by_tool": {
+        "web_search": 32,
+        "readit": 8,
+        "fetch_trending": 1,
+        "memit": 2,
+        "dateit": 1
+      },
+      "checked_by_tool": {
+        "fetch_trending": 219,
+        "dateit": 780,
+        "memit": 555,
+        "web_search": 159,
+        "readit": 186
+      },
+      "sha256": "664401d9aff1404a38b7021f9d9537b32d6e834dc126b840a4a0e2e8aa683f7b"
+    },
+    "valid2.r3.jsonl": {
+      "checked": 159,
+      "failing": 6,
+      "repaired": 3,
+      "still_failing_left_as_they_were": 3,
+      "failing_by_tool": {
+        "web_search": 4,
+        "readit": 1,
+        "fetch_trending": 1
+      },
+      "checked_by_tool": {
+        "dateit": 63,
+        "web_search": 14,
+        "memit": 47,
+        "readit": 17,
+        "fetch_trending": 18
+      },
+      "sha256": "39bc90014f76ba72b58a23eb7cce490d4b9e6491f3ae1345bbfd69102079d4f8"
+    }
+  },
+  "totals": {
+    "checked": 5704,
+    "failing": 452,
+    "repaired": 200,
+    "still_failing_left_as_they_were": 252
+  },
+  "tries": 3,
+  "bound": {
+    "failing": 452,
+    "tries": 3,
+    "prompt_tokens_upper": 946656,
+    "sampled_tokens_upper": 1220400
+  }
+}

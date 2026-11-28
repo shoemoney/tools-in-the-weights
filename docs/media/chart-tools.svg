@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 934" width="800" height="934" role="img" aria-labelledby="t d">
+<title id="t">Tool by tool</title><desc id="d">Right first commands on the third blind test, trained against stock with manuals: dateit 26 and 21 of 30, readit 26 and 24 of 32, web_search 20 and 12 of 26, fetch_trending 19 and 23 of 28, memit 17 and 22 of 24.</desc>
+<style>
+text{font-family:system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif}
+.m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace}
+.b{font-weight:700}
+@media (prefers-reduced-motion:reduce){.mo{display:none}}
+</style>
+<rect x="1" y="1" width="798" height="932" rx="26" fill="#0e1621" stroke="#243349" stroke-width="2"/>
+<text class="b" x="40" y="60" font-size="36" fill="#e8eef6">Tool by tool</text>
+<text x="40" y="98" font-size="26" fill="#9aaec4">Right first commands, out of each tool’s requests</text>
+<rect x="40" y="122" width="24" height="24" rx="6" fill="#3ddc84"/><text x="74" y="143" font-size="29" fill="#e8eef6">Trained</text><rect x="210" y="122" width="24" height="24" rx="6" fill="#a9bdd6"/><text x="244" y="143" font-size="29" fill="#e8eef6">Stock + manuals</text>
+<text class="m" x="40" y="201" font-size="29" fill="#9aaec4">dateit  ·  30 requests</text>
+<rect x="40" y="218" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="218" width="416.0" height="38" rx="9" fill="#3ddc84"/>
+<text class="b" x="536" y="247" font-size="32" fill="#3ddc84">26 of 30</text>
+<rect x="40" y="264" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="264" width="336.0" height="38" rx="9" fill="#a9bdd6"/>
+<text class="b" x="536" y="293" font-size="32" fill="#a9bdd6">21</text>
+<text class="m" x="40" y="351" font-size="29" fill="#9aaec4">readit  ·  32 requests</text>
+<rect x="40" y="368" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="368" width="390.0" height="38" rx="9" fill="#3ddc84"/>
+<text class="b" x="536" y="397" font-size="32" fill="#3ddc84">26 of 32</text>
+<rect x="40" y="414" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="414" width="360.0" height="38" rx="9" fill="#a9bdd6"/>
+<text class="b" x="536" y="443" font-size="32" fill="#a9bdd6">24</text>
+<text class="m" x="40" y="501" font-size="29" fill="#9aaec4">web_search  ·  26 requests</text>
+<rect x="40" y="518" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="518" width="369.2" height="38" rx="9" fill="#3ddc84"/>
+<text class="b" x="536" y="547" font-size="32" fill="#3ddc84">20 of 26</text>
+<rect x="40" y="564" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="564" width="221.5" height="38" rx="9" fill="#a9bdd6"/>
+<text class="b" x="536" y="593" font-size="32" fill="#a9bdd6">12</text>
+<text class="m" x="40" y="651" font-size="29" fill="#9aaec4">fetch_trending  ·  28 requests</text>
+<rect x="40" y="668" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="668" width="325.7" height="38" rx="9" fill="#3ddc84"/>
+<text class="b" x="536" y="697" font-size="32" fill="#3ddc84">19 of 28</text>
+<rect x="40" y="714" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="714" width="394.3" height="38" rx="9" fill="#a9bdd6"/>
+<text class="b" x="536" y="743" font-size="32" fill="#a9bdd6">23</text>
+<text class="m" x="40" y="801" font-size="29" fill="#9aaec4">memit  ·  24 requests</text>
+<rect x="40" y="818" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="818" width="340.0" height="38" rx="9" fill="#3ddc84"/>
+<text class="b" x="536" y="847" font-size="32" fill="#3ddc84">17 of 24</text>
+<rect x="40" y="864" width="480" height="38" rx="9" fill="#1c2a3d"/>
+<rect x="40" y="864" width="440.0" height="38" rx="9" fill="#a9bdd6"/>
+<text class="b" x="536" y="893" font-size="32" fill="#a9bdd6">22</text>
+</svg>

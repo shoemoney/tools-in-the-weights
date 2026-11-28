@@ -1,0 +1,8 @@
+{
+  "404": "https://missing.example/gone",
+  "403": "https://private.example/members",
+  "js": "https://app.example/dashboard",
+  "redirect": "https://hop.example/start",
+  "long": "https://long.example/almanac",
+  "pdf": "https://files.example/handbook.pdf"
+}

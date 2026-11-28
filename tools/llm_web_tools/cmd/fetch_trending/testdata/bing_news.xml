@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?><rss version="2.0" xmlns:News="https://www.bing.com/news/search?q=quillon&amp;format=rss"><channel><title>quillon - BingNews</title><link>https://www.bing.com/news/search?q=quillon&amp;format=rss</link><description>Search results</description>
+<item><title>Ferry service resumes on the Quillon river</title><link>http://www.bing.com/news/apiclick.aspx?ref=FexRss&amp;aid=&amp;tid=111&amp;url=https%3a%2f%2fquillon-ledger.example%2f2026%2fferry-resumes%3fid%3d7&amp;c=1&amp;mkt=en-us</link><description>Ferries are running.</description><pubDate>Thu, 26 Nov 2026 03:00:00 GMT</pubDate><News:Source>Quillon Ledger</News:Source></item>
+<item><title>Duplicate of the first</title><link>http://www.bing.com/news/apiclick.aspx?ref=FexRss&amp;tid=112&amp;url=https%3a%2f%2fquillon-ledger.example%2f2026%2fferry-resumes%3fid%3d7&amp;c=1</link><News:Source>Quillon Ledger</News:Source></item>
+<item><title>Item with no destination parameter</title><link>http://www.bing.com/news/apiclick.aspx?ref=FexRss&amp;tid=113</link><News:Source>Nobody</News:Source></item>
+<item><title>Lantern   festival
+   announced</title><link>http://www.bing.com/news/apiclick.aspx?ref=FexRss&amp;tid=114&amp;url=https%3a%2f%2fgazette.example%2flanterns&amp;c=2</link><News:Source>Brindlemoor Gazette</News:Source></item>
+<item><title>Months-old feature that Bing still ranks high</title><link>http://www.bing.com/news/apiclick.aspx?tid=116&amp;url=https%3a%2f%2fstale.example%2fold&amp;c=3</link><pubDate>Fri, 02 Jan 2026 08:00:00 GMT</pubDate><News:Source>Stale Times</News:Source></item>
+<item><title>Syndicated copy on a portal</title><link>http://www.bing.com/news/apiclick.aspx?tid=117&amp;url=https%3a%2f%2fwww.msn.com%2fen-us%2fnews%2fother%2fsyndicated%2far-AA1&amp;c=4</link><pubDate>Thu, 26 Nov 2026 02:00:00 GMT</pubDate><News:Source>Quillon Ledger on MSN</News:Source></item>
+<item><title>No source tag</title><link>http://www.bing.com/news/apiclick.aspx?tid=115&amp;url=https%3a%2f%2fplain.example%2fa</link></item>
+</channel></rss>

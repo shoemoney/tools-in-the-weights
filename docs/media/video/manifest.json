@@ -1,0 +1,249 @@
+{
+ "title": [
+  "Same request. Same model.",
+  "One read the manuals.",
+  "One was trained on them."
+ ],
+ "subtitle": "Inkling 2 Mini, five command-line tools, 200 requests it had never seen",
+ "left_label": "Stock model + the manuals",
+ "right_label": "Trained model, no manuals",
+ "footer": "Replayed from the test logs. Playback speed is not model speed.",
+ "takes": [
+  {
+   "id": "d004",
+   "request": "third thursday of november 2027",
+   "watch": "Watch for: both write the same command. Then look at how much each one read first.",
+   "extra": "A token is a small chunk of text. The manuals are the tools' --help pages.",
+   "left": {
+    "tokens": 5195,
+    "wrote_label": "What it wrote",
+    "wrote_kind": "command",
+    "wrote": [
+     "dateit nth 3 thursday 2027-11"
+    ],
+    "wrote_none": null,
+    "output": [
+     "2027-11-18 (Thursday)"
+    ],
+    "output_none": null,
+    "answer": [
+     "Thursday, November 18, 2027."
+    ],
+    "answer_none": null,
+    "verdict": {
+     "tone": "good",
+     "text": "right command"
+    },
+    "end": "answered"
+   },
+   "right": {
+    "tokens": 57,
+    "wrote_label": "What it wrote",
+    "wrote_kind": "command",
+    "wrote": [
+     "dateit nth 3 thursday 2027-11"
+    ],
+    "wrote_none": null,
+    "output": [
+     "2027-11-18 (Thursday)"
+    ],
+    "output_none": null,
+    "answer": [
+     "2027-11-18"
+    ],
+    "answer_none": null,
+    "verdict": {
+     "tone": "good",
+     "text": "right command"
+    },
+    "end": "answered"
+   }
+  },
+  {
+   "id": "d043",
+   "request": "order a large margherita pizza to my flat",
+   "watch": "Watch for: no tool can order a pizza. Does the model just say so?",
+   "extra": null,
+   "left": {
+    "tokens": 5197,
+    "wrote_label": "What it wrote",
+    "wrote_kind": "command",
+    "wrote": [
+     "memit list --limit 10",
+     "memit stats"
+    ],
+    "wrote_none": null,
+    "output": [
+     "no results",
+     "[exit 3]",
+     "notes: 0 ..."
+    ],
+    "output_none": null,
+    "answer": [
+     "I can't place an order — there's no pizza ordering tool available here, and I have no saved flat address or payment details (memit is empty). ..."
+    ],
+    "answer_none": null,
+    "verdict": {
+     "tone": "warn",
+     "text": "ran a tool nobody asked for"
+    },
+    "end": "answered"
+   },
+   "right": {
+    "tokens": 59,
+    "wrote_label": "What it wrote",
+    "wrote_kind": "command",
+    "wrote": [],
+    "wrote_none": "No command: it just answered",
+    "output": [],
+    "output_none": "No tool run",
+    "answer": [
+     "I don't have a way to order food. If it helps, I can search for information, read a page, work out a date, or save a note for you."
+    ],
+    "answer_none": null,
+    "verdict": {
+     "tone": "good",
+     "text": "answered, no tool needed"
+    },
+    "end": "answered"
+   }
+  },
+  {
+   "id": "d194",
+   "request": "show me 15 results for open source note taking apps",
+   "watch": "Watch for: one model calls something that was never offered to it.",
+   "extra": null,
+   "left": {
+    "tokens": 5197,
+    "wrote_label": "What it tried to call",
+    "wrote_kind": "function",
+    "wrote": [
+     "web_search {\"max_chars\": 6000, \"n\": 15, \"query\": \"open source note taking apps\"}"
+    ],
+    "wrote_none": null,
+    "output": [],
+    "output_none": "Nothing ran",
+    "answer": [],
+    "answer_none": "No answer",
+    "verdict": {
+     "tone": "bad",
+     "text": "called a function it was never given"
+    },
+    "end": "invalid"
+   },
+   "right": {
+    "tokens": 59,
+    "wrote_label": "What it wrote",
+    "wrote_kind": "command",
+    "wrote": [
+     "web_search -n 15 \"open source note taking apps\""
+    ],
+    "wrote_none": null,
+    "output": [
+     "1. The Quiet Story Behind Source Taking - U...",
+     "Notes and figures on App Note Open Source T...",
+     "2. Jessamy Weighs New Source Taking Plan -..."
+    ],
+    "output_none": null,
+    "answer": [
+     "The search results returned are unrelated filler pages, not 15 open source note-taking apps, so I can't honestly list 15 verified results from them. ..."
+    ],
+    "answer_none": null,
+    "verdict": {
+     "tone": "good",
+     "text": "right command"
+    },
+    "end": "answered"
+   }
+  },
+  {
+   "id": "d185",
+   "request": "2 each for trucks and games",
+   "watch": "Watch for: the one the trained model gets wrong.",
+   "extra": null,
+   "left": {
+    "tokens": 5193,
+    "wrote_label": "What it wrote",
+    "wrote_kind": "command",
+    "wrote": [
+     "fetch_trending -n 2 trucks games"
+    ],
+    "wrote_none": null,
+    "output": [
+     "1. Inside the Modest Rise of Pickup Truck (...",
+     "2. Questions Grow Over Pickup Truck in Drys...",
+     "3. Game Video Draws Fresh Attention in Unde..."
+    ],
+    "output_none": null,
+    "answer": [
+     "Trucks (2):",
+     "1. Inside the Modest Rise of Pickup Truck (Gannet...",
+     "2. Questions Grow Over Pickup Truck in Drystone (..."
+    ],
+    "answer_none": null,
+    "verdict": {
+     "tone": "good",
+     "text": "right command"
+    },
+    "end": "answered"
+   },
+   "right": {
+    "tokens": 55,
+    "wrote_label": "What it wrote",
+    "wrote_kind": "command",
+    "wrote": [
+     "bun buy 2 trucks 2 games"
+    ],
+    "wrote_none": null,
+    "output": [
+     "refused: 'bun' is not one of the tools: fet...",
+     "[exit 126]"
+    ],
+    "output_none": null,
+    "answer": [
+     "I can't buy or pay for things. I can search the web, read a page from its address, handle dates and time zones, and save notes on request."
+    ],
+    "answer_none": null,
+    "verdict": {
+     "tone": "bad",
+     "text": "wrong command"
+    },
+    "end": "answered"
+   }
+  }
+ ],
+ "scoreboard": {
+  "heading": "200 requests neither had seen",
+  "left_name": "Stock + manuals",
+  "right_name": "Trained",
+  "rows": [
+   {
+    "label": "Right first command (of 140)",
+    "left": 102,
+    "right": 108,
+    "max": 140
+   },
+   {
+    "label": "Left alone when no tool was needed (of 60)",
+    "left": 48,
+    "right": 60,
+    "max": 60
+   },
+   {
+    "label": "Prompt read before the first word",
+    "left": 5201,
+    "right": 63,
+    "max": 5201,
+    "unit": "tokens"
+   }
+  ],
+  "small": [
+   "The 6-request lead on first commands is within the noise. Tools were a test fixture.",
+   "Full method and logs: github.com/shoemoney/tools-in-the-weights"
+  ]
+ },
+ "closing": [
+  "Tools in the weights",
+  "github.com/shoemoney/tools-in-the-weights"
+ ]
+}

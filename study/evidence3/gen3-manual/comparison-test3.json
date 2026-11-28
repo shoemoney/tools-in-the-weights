@@ -1,0 +1,70 @@
+{
+  "max_prompt_tokens": 16384,
+  "answer_hint_arms": [],
+  "manual": {
+    "episodes": 148,
+    "first_command_right": {
+      "k": 41.0,
+      "n": 75.0,
+      "rate": 0.5466666666666666,
+      "low": 0.4344817369914825,
+      "high": 0.6543038787240788
+    },
+    "first_command_right_lenient": {
+      "k": 42.0,
+      "n": 75.0,
+      "rate": 0.56,
+      "low": 0.44746569425928456,
+      "high": 0.6666872402321515
+    },
+    "first_call_well_formed": {
+      "k": 63.0,
+      "n": 64.0,
+      "rate": 0.984375,
+      "low": 0.9166570109970937,
+      "high": 0.9972365292495986
+    },
+    "first_turn_malformed": 1.0,
+    "exact_sequence": {
+      "k": 34.0,
+      "n": 75.0,
+      "rate": 0.4533333333333333,
+      "low": 0.3456961212759212,
+      "high": 0.5655182630085175
+    },
+    "two_step_exact": {
+      "k": 0.0,
+      "n": 0.0,
+      "rate": NaN,
+      "low": NaN,
+      "high": NaN
+    },
+    "no_tool_right": {
+      "k": 42.0,
+      "n": 73.0,
+      "rate": 0.5753424657534246,
+      "low": 0.46099174047029373,
+      "high": 0.6821598857321799
+    },
+    "answer_reports_output": {
+      "k": 61.0,
+      "n": 64.0,
+      "rate": 0.953125,
+      "low": 0.8710013921145747,
+      "high": 0.9839312745678148
+    },
+    "wrote_unasked": {
+      "k": 5.0,
+      "n": 73.0,
+      "rate": 0.0684931506849315,
+      "low": 0.029608602066378893,
+      "high": 0.15052299331945376
+    },
+    "calls_per_episode": 0.9797297297297297,
+    "parallel_episodes": 12.0,
+    "prompt_tokens_per_episode": 10467.445945945947,
+    "completion_tokens_per_episode": 338.05405405405406,
+    "list_price_usd": 0.2573933,
+    "answer_hint": false
+  }
+}
