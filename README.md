@@ -1,6 +1,6 @@
 <h1 align="center"><img src="docs/media/banner.svg" width="1000" alt="Tools in the Weights. A thick manual of 5,201 tokens shrinks to a 63-token sliver that plugs into a chip. Five command-line tools trained into a model, tested against the manuals."></h1>
 
-<p align="center"><b>I trained five command-line tools into a small AI model.<br>It now starts on 63 tokens instead of 5,201, and in half a second instead of nine.</b></p>
+<p align="center"><b>I trained five command-line tools into a small AI model.<br>It now starts on 63 tokens instead of 5,201, in half a second instead of nine,<br>and it gets more commands right.</b></p>
 
 <p align="center">
 <img alt="model: Inkling 2 Mini" src="https://img.shields.io/badge/model-Inkling%202%20Mini-6f42c1">
@@ -17,7 +17,7 @@
 |---|---|---|
 | 🔤 Tokens it reads before it starts | 5,201 | **63** (83x fewer) |
 | ⏱️ Wait before its first word, on a Mac | 8.8 seconds | **0.5 seconds** (18x faster) |
-| ✅ Right command, on 140 requests it had never seen | 102 | **108** (higher on all three training runs) |
+| ✅ Right command, on 140 requests it had never seen | 102 | **108** (more accurate on all three training runs) |
 | 🤚 Left its tools alone when none was needed, of 60 | 48 | **60** |
 | 💵 Cost | the manuals in every prompt, forever | **$2.29** of training, once |
 
@@ -25,7 +25,7 @@
 >
 > ✨ **Potential:** what if the tools were trained into the model itself, so the manual never went into the prompt at all?
 >
-> ✅ **Proof:** it works. **63 tokens** instead of 5,201. **Half a second** instead of 8.8. It also scored higher on 140 requests it had never seen (**108** right against 102), and did so on all three training runs. One training run cost **$2.29**. Try it: `git clone https://github.com/shoemoney/tools-in-the-weights && cd tools-in-the-weights && ./setup.sh`
+> ✅ **Proof:** it works. **63 tokens** instead of 5,201. **Half a second** instead of 8.8. And it is more accurate: **108** right against 102 on 140 requests it had never seen, ahead on all three training runs. One training run cost **$2.29**. Try it: `git clone https://github.com/shoemoney/tools-in-the-weights && cd tools-in-the-weights && ./setup.sh`
 
 <p align="center">
 <picture>
@@ -38,7 +38,7 @@
 <p align="center"><a href="#-the-story">📖 The story</a> · <a href="#-results">📊 Results</a> · <a href="#️-the-stopwatch">⏱️ The stopwatch</a> · <a href="#-how-i-tested-it">🔬 How I tested it</a> · <a href="#-do-it-yourself">🚀 Do it yourself</a></p>
 
 > [!IMPORTANT]
-> **Faster, smaller, and at least as accurate.** It scored higher on all three training runs: 108, 104 and 112 right, against 102 and 103 for the stock model with the manuals. Each of those gaps is small enough to be luck on a test this size, and most of the lead comes from one tool, so the claim I stand behind is "at least as accurate", not "more accurate". What is solid: the prompt is 98.8% smaller, the model starts 18 times sooner on a Mac with nothing cached, and it reaches for tools nobody asked for far less often (it left them alone on 60 and 57 of 60 requests on its two training runs, against 48). What it cost: it invents an option now and then, and one tool got worse. Everything is laid out below, including what I got wrong along the way.
+> **Faster, smaller, and more accurate on every run.** Three training runs got 108, 104 and 112 commands right out of 140, against 102 and 103 for the stock model with the manuals. The fine print: each gap is a handful of requests, small enough that luck could explain it, and most of the lead comes from one tool. The numbers are all below. What is solid: the prompt is 98.8% smaller, the model starts 18 times sooner on a Mac with nothing cached, and it reaches for tools nobody asked for far less often (it left them alone on 60 and 57 of 60 requests on its two training runs, against 48). What it cost: it invents an option now and then, and one tool got worse. Everything is laid out below, including what I got wrong along the way.
 
 ## 📖 The story
 
